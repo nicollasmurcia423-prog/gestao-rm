@@ -1,0 +1,50 @@
+GESTÃO R&M
+==========
+
+Como usar
+1. Extraia o ZIP em uma pasta do computador.
+2. Dê dois cliques em index.html (abre no Chrome, Edge ou Firefox). Não precisa de internet nem de instalação.
+3. Clique na área laranja e escolha o XML (pode escolher vários).
+4. Se quiser, cole a lista de produtos na ordem desejada e clique em "Aplicar lista".
+5. Clique em "Copiar para a planilha" e cole a partir da coluna C do seu modelo.
+   Formate a coluna do código de barras como Texto antes de colar.
+
+PDF da nota
+- O botão "Abrir PDF da nota" abre, em uma nova aba, a nota montada a partir do XML (emitente, destinatário, itens, totais, chave de acesso).
+- Para salvar, clique em "Salvar como PDF / Imprimir" e escolha "Salvar como PDF" como impressora.
+- Se o navegador bloquear a aba, libere os pop-ups para o arquivo.
+- É uma visualização do XML. Não substitui o DANFE oficial do fornecedor.
+
+Consultar códigos de barras (bipar)
+- Na área das notas, clique em "Consultar códigos de barras (bipar)". Bipe com o leitor, ou digite/cole vários códigos.
+- Cada código vira uma linha, na ordem em que entrou. A descrição vem da internet (Open Food Facts; se você colar o token gratuito do Cosmos, ele tenta o Cosmos primeiro) e passa pela correção automática de descrição.
+- "Copiar todas as descrições" copia uma por linha, na ordem bipada.
+- Código com dígito errado aparece como CÓDIGO INVÁLIDO. Sem internet aparece ERRO DE CONEXÃO (use "Tentar de novo os que falharam"). Não achado aparece NÃO ENCONTRADO: digite a descrição na própria linha e ela fica salva neste computador.
+- Código já consultado sai na hora do histórico salvo, mesmo sem internet.
+- "Testar conexão" mostra se o navegador consegue acessar os serviços.
+
+Regras usadas
+- Custo = valor bruto do item (vProd) dividido pelo número de embalagens. Nunca usa desconto.
+- Item sem peso identificável: NÃO IDENTIFICADO.
+- Item de peso variável: custo por KG.
+- Itens repetidos na nota são normais.
+- Preço unitário = preço de cada item solto. Se a descrição indica caixa com N unidades (ex.: CX 18UN, C/18UN), o site divide o preço da caixa por N e avisa na Observação. Se a nota já traz a quantidade em unidades, usa essa quantidade. Se o preço parece alto para uma unidade e não há contagem na descrição, o site avisa para conferir (ou assume a contagem de um item parecido da mesma nota, avisando).
+- Descrição com NxM (ex.: 8X1KG, 40X30UN) só multiplica a quantidade quando a nota vende em caixa ou fardo. Se a nota vende em UN, o site usa a quantidade e o valor unitário da nota e avisa na Observação.
+- Cada XML é uma nota separada.
+- Produto que não for achado pelo nome: escreva "texto; SKU" na lista. O site guarda a equivalência neste computador.
+
+Conferência de precisão
+- O site confere se a soma dos itens bate com o total da nota (aparece na faixa de informações).
+- Linhas destacadas em laranja claro precisam de olhar: casamento duvidoso com a lista, código da caixa, peso não identificado, etc.
+- Peso de caixa na descrição (ex.: CX 3KG, CX 14KG) não é tratado como peso de embalagem.
+- Se o peso da embalagem não está na nota mas está na sua lista (ex.: COPA FAT SADIA 100G), o site usa o peso da lista e avisa na observação.
+
+Descrição dos produtos (correção automática)
+- O site separa palavras coladas (BiscoitoPaoMel vira BISCOITO PAO MEL), expande abreviações comuns (FGO, LING, QJO, CONG, DEF, EMP etc.), corrige erro de digitação em palavras conhecidas, completa "DE" em nomes como PAO DE MEL e coloca a unidade quando o número vem solto (500 vira 500G).
+- Tudo que o site mudou aparece na coluna Observação ("Descrição ajustada"). O que ele não conseguiu resolver aparece em "Conferir descrição" e a linha fica destacada.
+- Abreviações ambíguas (SD, PD, INT) não são alteradas.
+- Para ensinar uma correção nova, use a caixa "Descrição dos produtos": ABREVIAÇÃO=TEXTO COMPLETO. Fica salvo neste computador.
+- Dá para desligar a correção automática e a regra de unidade nas caixinhas da mesma seção.
+
+Observação
+As equivalências ficam salvas no navegador em que você usar o site. Se trocar de navegador ou limpar os dados dele, elas somem.
