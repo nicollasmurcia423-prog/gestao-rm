@@ -20,6 +20,7 @@ Consultar códigos de barras (bipar)
 - Cada código vira uma linha, na ordem em que entrou. A descrição vem da internet (Open Food Facts; se você colar o token gratuito do Cosmos, ele tenta o Cosmos primeiro) e passa pela correção automática de descrição.
 - "Copiar todas as descrições" copia uma por linha, na ordem bipada.
 - Código com dígito errado aparece como CÓDIGO INVÁLIDO. Sem internet aparece ERRO DE CONEXÃO (use "Tentar de novo os que falharam"). Não achado aparece NÃO ENCONTRADO: digite a descrição na própria linha e ela fica salva neste computador.
+- Código de 12 dígitos (UPC, comum em produto importado) é convertido para 13 dígitos antes de consultar. O site tenta o Open Food Facts (alimentos) e também as bases irmãs de beleza/higiene, ração pet e outros produtos. Quando não acha, a linha mostra em quais bases ele procurou.
 - Código já consultado sai na hora do histórico salvo, mesmo sem internet.
 - "Testar conexão" mostra se o navegador consegue acessar os serviços.
 

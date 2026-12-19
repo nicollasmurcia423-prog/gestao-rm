@@ -443,8 +443,10 @@ async function viaCosmos(c,tok){
   if(r.status===404)return null;
   throw new Error('resposta '+r.status);
 }
-async function viaOff(c){
-  const r=await getJson('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=product_name,product_name_pt,generic_name,brands,quantity');
+const HOSTS=[['Open Food Facts','world.openfoodfacts.org'],['Open Beauty Facts','world.openbeautyfacts.org'],['Open Pet Food Facts','world.openpetfoodfacts.org'],['Open Products Facts','world.openproductsfacts.org']];
+function normGtin(c){return c.length===12?'0'+c:(c.length===14&&c[0]==='0'?c.slice(1):c)}
+async function viaOff(c,host){
+  const r=await getJson('https://'+(host||HOSTS[0][1])+'/api/v2/product/'+c+'.json?fields=product_name,product_name_pt,generic_name,brands,quantity');
   const p=r.json&&r.json.status===1&&r.json.product;
   if(!p)return null;
   let n=(p.product_name_pt||p.product_name||p.generic_name||'').trim();
@@ -455,14 +457,25 @@ async function viaOff(c){
   return n;
 }
 async function consulta(code){
-  const hit=eCache()[code];if(hit)return{d:hit.d,s:hit.s};
+  const n=normGtin(code),cc=eCache(),hit=cc[code]||cc[n];
+  if(hit)return{d:hit.d,s:hit.s};
   let tok='';try{tok=(localStorage.getItem(TK)||'').trim()}catch(e){}
-  let raw=null,fonte='',falhou=false;const av=[];
-  if(tok){try{raw=await viaCosmos(code,tok);if(raw)fonte='Cosmos'}catch(e){falhou=true;av.push('Cosmos indisponível')}}
-  if(!raw){try{raw=await viaOff(code);if(raw){fonte='Open Food Facts';falhou=false}}catch(e){falhou=true;av.push('sem conexão com o Open Food Facts')}}
-  if(!raw)return{d:'',s:'',falhou,aviso:av.join('; ')};
+  let raw=null,fonte='',resp=0;const sem=[],ok=[];
+  if(tok){try{raw=await viaCosmos(n,tok);resp++;if(raw)fonte='Cosmos';else ok.push('Cosmos')}catch(e){sem.push('Cosmos')}}
+  for(const [nome,host] of HOSTS){
+    if(raw)break;
+    try{
+      let r=await viaOff(n,host);
+      if(!r&&n!==code&&host===HOSTS[0][1])r=await viaOff(code,host);
+      resp++;if(r){raw=r;fonte=nome}else ok.push(nome);
+    }catch(e){sem.push(nome)}
+  }
+  if(!raw){
+    if(!resp)return{d:'',s:'',falhou:true,aviso:'sem conexão'};
+    return{d:'',s:'',falhou:false,aviso:'não consta em: '+ok.join(', ')+(sem.length?'. Sem resposta: '+sem.join(', '):'')};
+  }
   const d=descricao(limpaWeb(raw)).texto;
-  const c=eCache();c[code]={d,s:fonte};eSave(c);
+  const c=eCache();c[code]={d,s:fonte};if(n!==code)c[n]={d,s:fonte};eSave(c);
   return{d,s:fonte};
 }
 function render(){
@@ -546,7 +559,7 @@ async function processaFila(){
       const x=await consulta(r.code);
       if(x.d){r.st='ok';r.desc=x.d;r.fonte=x.s;r.aviso=''}
       else if(x.falhou){r.st='erro';r.aviso=x.aviso}
-      else{r.st='nao';r.aviso=''}
+      else{r.st='nao';r.aviso=x.aviso||''}
       renderEan();
     }
   }finally{eBusy=false}
@@ -557,12 +570,14 @@ function addCodes(text){
 }
 async function testaConexao(){
   const m=$('#eTestMsg');m.textContent='Testando...';const out=[];
-  try{const n=await viaOff('7896007811403');out.push(n?'Open Food Facts: funcionou ('+descricao(limpaWeb(n)).texto+').':'Open Food Facts: conectou, mas não achou o código de teste.')}
-  catch(e){out.push('Open Food Facts: o navegador não conseguiu acessar ('+e.message+'). Confira a internet.')}
+  for(const [nome,host] of HOSTS){
+    try{const n=await viaOff('7896007811403',host);out.push(nome+': '+(n?'funcionou ('+descricao(limpaWeb(n)).texto+')':'acessível'))}
+    catch(e){out.push(nome+': o navegador não conseguiu acessar')}
+  }
   let tok='';try{tok=(localStorage.getItem(TK)||'').trim()}catch(e){}
-  if(tok){try{const n=await viaCosmos('7891910000197',tok);out.push(n?'Cosmos: funcionou.':'Cosmos: conectou, mas não achou o código de teste.')}
-    catch(e){out.push('Cosmos: não funcionou ('+e.message+'). Pode ser token errado ou bloqueio do navegador; nesse caso ele usa só o Open Food Facts.')}}
-  m.textContent=out.join(' ');
+  if(tok){try{const n=await viaCosmos('7891910000197',tok);out.push('Cosmos: '+(n?'funcionou':'acessível'))}
+    catch(e){out.push('Cosmos: não funcionou ('+e.message+'), pode ser token errado ou bloqueio do navegador')}}
+  m.textContent=out.join(' · ');
 }
 $('#openEan').onclick=()=>{$('#eanScreen').classList.remove('hide');document.body.style.overflow='hidden';try{$('#tok').value=localStorage.getItem(TK)||''}catch(e){}renderEan();$('#eanIn').focus()};
 $('#closeEan').onclick=()=>{$('#eanScreen').classList.add('hide');document.body.style.overflow=''};
