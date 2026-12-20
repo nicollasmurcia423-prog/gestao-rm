@@ -5,96 +5,156 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão R&amp;M</title>
 <style>
-:root{--o:#F26B00;--od:#B34700;--w:#FFFFFF;--ot:#FFF3EA;--ob:#FFD9BD}
+:root{--navy:#0B2545;--navy2:#13315C;--blue:#1B4F9C;--blue2:#153F7C;--gold:#C9A227;--tx:#14243A;--mu:#5B6B7F;--bd:#D8E1EC;--soft:#F3F6FA;--w:#FFFFFF}
 *{box-sizing:border-box}
-body{margin:0;background:var(--w);color:var(--od);font:15px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
-header{background:var(--o);color:var(--w);padding:22px 32px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
-header h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px}
-header span{font-size:15px;opacity:.95}
-main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
-section{border:2px solid var(--ob);border-radius:6px;padding:18px 20px;margin-bottom:20px}
-h2{margin:0 0 10px;font-size:18px;color:var(--o)}
-.drop{border:2px dashed var(--o);background:var(--ot);border-radius:6px;padding:26px;text-align:center;cursor:pointer}
-.drop.on{background:var(--ob)}
-.drop b{color:var(--o)}
-button{font:inherit;font-weight:600;cursor:pointer;border-radius:4px;padding:8px 16px;border:2px solid var(--o);background:var(--o);color:var(--w)}
-button.alt{background:var(--w);color:var(--o)}
-button:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--od);outline-offset:2px}
-textarea{width:100%;min-height:130px;border:2px solid var(--ob);border-radius:4px;padding:10px;font:14px/1.4 Consolas,monospace;color:var(--od)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{background:var(--w);color:var(--o)}
-.tabs button.sel{background:var(--o);color:var(--w)}
-.info{background:var(--ot);border-radius:4px;padding:8px 12px;margin-bottom:10px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+body{margin:0;background:var(--w);color:var(--tx);font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
+#app{display:flex;min-height:100vh}
+#side{width:228px;flex-shrink:0;background:var(--navy);color:#E6EDF7;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-size:22px;font-weight:700;color:#fff;margin:0 6px;letter-spacing:-.3px}
+.logo::after{content:"";display:block;width:34px;height:3px;background:var(--gold);margin-top:8px}
+.tag{font-size:12px;color:#9FB3CE;margin:6px 6px 22px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#E6EDF7;border:0;border-left:3px solid transparent;border-radius:8px;padding:10px 12px;font:inherit;font-weight:500}
+.nav:hover{background:var(--navy2);border-color:transparent}
+.nav.sel,.nav.sel:hover{background:#fff;color:var(--navy);border-left-color:var(--gold)}
+.ver{margin-top:auto;font-size:11px;color:#7F96B5;padding:0 6px}
+#content{flex:1;min-width:0;padding:28px 34px 60px;max-width:1240px}
+.pt{margin:0;font-size:24px;font-weight:700;color:var(--navy)}
+.sub{margin:2px 0 18px;color:var(--mu)}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-4px}
+.steps{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.step.cur{color:var(--navy);font-weight:600}
+.step.done{color:var(--blue)}
+.dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--bd);color:var(--mu)}
+.dot.cur,.dot.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.dot .i{width:14px;height:14px;vertical-align:0}
+.line{flex:1;height:2px;background:var(--bd);max-width:140px}
+.line.done{background:var(--blue)}
+.drop{border:2px dashed var(--blue);background:var(--soft);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--navy)}
+.drop.on{background:#E3ECF8}
+.drop b{color:var(--blue);font-size:16px}
+.drop .i{width:30px;height:30px;color:var(--blue)}
+.drop.compact{display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:left;border:1px solid var(--bd);background:var(--soft);border-radius:10px}
+.drop.compact .i{width:18px;height:18px}
+.drop.compact b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop.compact .r{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--blue);font-weight:600}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:9px 16px;border:1.5px solid var(--blue);background:var(--blue);color:#fff}
+button:hover{background:var(--blue2);border-color:var(--blue2)}
+button.alt{background:#fff;color:var(--blue)}
+button.alt:hover{background:var(--soft)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.drop:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.tabs:empty{display:none}
+.tabs button{background:#fff;color:var(--blue);padding:6px 12px;border-radius:20px;font-size:13px}
+.tabs button.sel{background:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.card{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:#fff}
+.card small{display:block;color:var(--mu);font-size:12px}
+.card b{display:block;font-size:18px;color:var(--navy);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card em{font-style:normal;font-size:12px;color:var(--mu)}
+.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:12px}
+.ck.ok{color:#1E6B45}
+.ck.warn{color:#A4262C;font-weight:600}
 .wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:680px}
-th{background:var(--o);color:var(--w);text-align:left;padding:8px 10px;font-weight:700}
-td{padding:7px 10px;border-bottom:1px solid var(--ob)}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th{color:var(--blue);text-align:left;padding:8px 10px;font-weight:700;border-bottom:2px solid var(--blue);font-size:13px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #E6ECF4;vertical-align:top}
 td.n,th.n{text-align:right}
-tr.bad td{background:var(--ot);font-weight:600}
-.small{font-size:13px}
+td.cst{font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
+td.mono{font-family:Consolas,monospace;font-size:13px;white-space:nowrap}
+tr.bad td{background:#FFF8E6}
+.bd{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd.ok{background:#E6F4EC;color:#1E6B45}
+.bd.cf{background:#FDF1D6;color:#8A5A00}
+.bd.bad{background:#FCE8E6;color:#A4262C}
+.bd .i{width:14px;height:14px;vertical-align:-2px}
+.obs{font-size:12px;color:var(--mu);margin-top:4px;max-width:380px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.actions .sp{margin-left:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.panel{border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+details.panel{margin-top:18px}
+details.panel>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:16px}
+textarea{width:100%;min-height:130px;border:1.5px solid var(--bd);border-radius:8px;padding:10px;font:14px/1.4 Consolas,monospace;color:var(--tx)}
+#eanIn{width:100%;font:22px Consolas,monospace;padding:12px;border:2px solid var(--blue);border-radius:10px;color:var(--navy)}
+#tok{width:min(420px,100%);padding:8px;border:1.5px solid var(--bd);border-radius:8px;font:14px Consolas,monospace;color:var(--tx)}
+input.di{width:100%;padding:6px 8px;border:1.5px solid var(--bd);border-radius:6px;font:14px "Segoe UI",Arial,sans-serif;color:var(--tx)}
+.ask{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:10px;padding:6px 8px 6px 12px;margin:4px 0 14px;background:#fff}
+.ask:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--gold)}
+.ask .i{color:var(--mu)}
+.ask input{flex:1;min-width:0;border:0;outline:0;font:inherit;color:var(--tx);padding:6px 0;background:transparent}
+.ans{border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:-4px 0 16px;background:var(--soft)}
+.ans p{margin:0 0 8px}
+.ans h4{margin:12px 0 6px;font-size:13px;color:var(--mu);font-weight:600}
+.ans table{min-width:560px;background:#fff}
+.small{font-size:13px;color:var(--mu)}
 .hide{display:none}
-#eanScreen{position:fixed;inset:0;background:#fff;overflow:auto;z-index:50}
-#eanScreen .top{background:var(--o);color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#eanScreen .top h2{color:#fff;margin:0;font-size:22px}
-#eanScreen .top button{background:#fff;color:var(--o);border-color:#fff}
-#eanIn{width:100%;font:22px Consolas,monospace;padding:12px;border:3px solid var(--o);border-radius:6px;color:var(--od)}
-#tok{width:min(420px,100%);padding:8px;border:2px solid var(--ob);border-radius:4px;font:14px Consolas,monospace;color:var(--od)}
-input.di{width:100%;padding:6px 8px;border:2px solid var(--ob);border-radius:4px;font:14px Segoe UI,Arial,sans-serif;color:var(--od)}
-@media(max-width:600px){header{padding:16px}header h1{font-size:26px}}
+.help h3{margin:16px 0 4px;font-size:15px;color:var(--navy)}
+.help p,.help li{color:var(--tx);margin:2px 0}
+@media(max-width:860px){#app{flex-direction:column}#side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.ver,.tag{display:none}.logo{margin:0 12px 0 0}.logo::after{display:none}.nav{width:auto}#content{padding:18px 14px 40px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><h1>Gestão R&amp;M</h1><span>Custo unitário por embalagem a partir do XML da nota fiscal</span></header>
-<main>
-<section>
-<h2>Notas fiscais (XML)</h2>
-<div class="drop" id="drop" tabindex="0" role="button"><b>Clique aqui ou arraste os arquivos XML</b><br><span class="small">Você pode enviar várias notas. Cada nota é tratada separadamente.</span></div>
-<input type="file" id="file" accept=".xml,.XML" multiple class="hide">
-<div class="bar" style="margin:12px 0 0"><button class="alt" id="openEan">Consultar códigos de barras (bipar)</button></div>
-<div class="tabs" id="tabs" style="margin-top:14px"></div>
-</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></symbol>
+<symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+</defs></svg>
+<div id="app">
+<aside id="side">
+<div class="logo">Gestão R&amp;M</div>
+<div class="tag">Custos e cadastro de produtos</div>
+<nav aria-label="Menu principal" style="display:contents">
+<button type="button" class="nav sel" data-v="notas" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Notas</button>
+<button type="button" class="nav" data-v="barras"><svg class="i" aria-hidden="true"><use href="#i-barcode"/></svg>Códigos de barras</button>
+<button type="button" class="nav" data-v="corr"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>Correções</button>
+<button type="button" class="nav" data-v="ajuda"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Ajuda</button>
+</nav>
+<div class="ver">Versão local · funciona neste computador</div>
+</aside>
+<main id="content">
 
-<section id="listSec" class="hide">
-<h2>Lista de produtos (opcional)</h2>
-<p class="small" style="margin-top:0">Cole a lista na ordem que você quer. Para um produto que o site não achar pelo nome, escreva o SKU depois de um ponto e vírgula, por exemplo: <b>CARNE MOIDA MEU MENU 300G; 5003943</b>. O site guarda essa equivalência neste computador. Também vale uma linha só com o SKU ou com o código de barras. A lista vale para a nota selecionada.</p>
+<section id="v-notas" class="view">
+<h1 class="pt">Notas fiscais</h1>
+<p class="sub">Envie o XML da nota para ver o custo unitário de cada item solto.</p>
+<div class="steps" id="steps"></div>
+<div class="drop" id="drop" tabindex="0" role="button"></div>
+<input type="file" id="file" accept=".xml,.XML" multiple class="hide">
+<div class="tabs" id="tabs"></div>
+
+<div id="resSec" class="hide">
+<div id="info"></div>
+<div class="ask"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="askIn" aria-label="Pergunte sobre esta nota" placeholder="Pergunte sobre esta nota. Ex.: qual o SKU do código 78925" autocomplete="off"><button id="askBtn">Perguntar</button></div>
+<div id="askOut" class="ans hide" aria-live="polite"></div>
+<div class="wrap"><table><thead><tr><th>Código de barras</th><th>Produto</th><th>Un.</th><th class="n">Custo unitário (R$)</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="actions">
+<span id="cnt" class="small"></span><span id="msg" class="small" role="status"></span>
+<button class="alt sp" id="cpTwo">Copiar só o custo</button>
+<button class="alt" id="pdf">Abrir PDF da nota</button>
+<button id="cpSheet" title="Copia código de barras, produto, unidade e custo">Copiar para a planilha</button>
+</div>
+<p class="small">O custo é sempre o valor bruto do item na nota, sem desconto, dividido pelo número de itens soltos. Cole na planilha com a coluna do código de barras formatada como Texto.</p>
+</div>
+
+<details id="listSec" class="panel hide">
+<summary>Lista de produtos (opcional)</summary>
+<p class="small" style="margin-top:8px">Cole a lista na ordem que você quer. Para um produto que o site não achar pelo nome, escreva o SKU depois de um ponto e vírgula, por exemplo: <b>CARNE MOIDA MEU MENU 300G; 5003943</b>. O site guarda essa equivalência neste computador. Também vale uma linha só com o SKU ou com o código de barras. A lista vale para a nota selecionada.</p>
 <textarea id="list" placeholder="Uma linha por produto, copiada do Excel"></textarea>
 <div class="bar"><button id="apply">Aplicar lista</button><button class="alt" id="clearList">Voltar à ordem da nota</button></div>
+</details>
 </section>
 
-<section id="descSec" class="hide">
-<h2>Descrição dos produtos</h2>
-<p class="small" style="margin-top:0">O nome vem da nota fiscal e o site já corrige sozinho o que consegue (veja a coluna Observação). Se ainda faltar algo, escreva aqui a correção, uma por linha, no formato <b>ABREVIAÇÃO=TEXTO COMPLETO</b>, por exemplo: <b>ROSQ=ROSQUINHA</b> ou <b>PAO MEL=PÃO DE MEL</b>. As correções ficam salvas neste computador e valem para todas as notas.</p>
-<textarea id="dic" style="min-height:90px" placeholder="ROSQ=ROSQUINHA&#10;PAO MEL=PÃO DE MEL"></textarea>
-<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gAuto" checked> Corrigir e completar a descrição automaticamente (separa palavras coladas, expande abreviações, corrige erro de digitação e avisa o que mudou)</label>
-<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gUn" checked> Número solto no fim do nome vira gramas (500 vira 500G)</label>
-<button id="saveDic">Salvar e aplicar</button>
-</section>
-
-<section id="resSec" class="hide">
-<h2>Resultado</h2>
-<div class="info" id="info"></div>
-<div class="bar">
-<button id="cpSheet">Copiar para a planilha (código, produto, unidade, custo)</button>
-<button class="alt" id="cpTwo">Copiar só o custo</button>
-<button class="alt" id="pdf">Abrir PDF da nota</button>
-<span id="msg" class="small" role="status"></span>
-</div>
-<div class="wrap"><table><thead><tr><th>Código de barras</th><th>Produto</th><th>Un.</th><th class="n">Custo unitário (R$)</th><th>Observação</th></tr></thead><tbody id="body"></tbody></table></div>
-<p class="small">O custo é sempre o valor bruto do item na nota, sem desconto, dividido pelo número de embalagens. Cole na planilha com a coluna do código de barras formatada como Texto.</p>
-</section>
-
-<section>
-<h2>Memória deste computador</h2>
-<p class="small" style="margin-top:0" id="memInfo"></p>
-<button class="alt" id="clearMem">Apagar equivalências salvas</button>
-</section>
-</main>
-
-<div id="eanScreen" class="hide">
-<div class="top"><h2>Gestão R&amp;M · Consultar códigos de barras</h2><button id="closeEan">Fechar</button></div>
-<main>
-<section>
+<section id="v-barras" class="view hide">
+<h1 class="pt">Códigos de barras</h1>
+<p class="sub">Bipe os códigos e copie todas as descrições de uma vez.</p>
+<div class="panel">
 <h2>Bipe os códigos</h2>
 <p class="small" style="margin-top:0">Clique no campo e bipe com o leitor (ele digita o código e aperta Enter sozinho). Também dá para digitar ou colar vários códigos de uma vez. Cada código vira uma linha, na ordem em que entrou. A descrição vem da internet e passa pela correção automática.</p>
 <input id="eanIn" inputmode="numeric" autocomplete="off" placeholder="Código de barras">
@@ -102,13 +162,64 @@ input.di{width:100%;padding:6px 8px;border:2px solid var(--ob);border-radius:4px
 <div class="small" id="eCount"></div>
 <div class="wrap"><table style="min-width:640px"><thead><tr><th class="n">Nº</th><th>Código</th><th>Descrição</th><th>Fonte</th></tr></thead><tbody id="eBody"></tbody></table></div>
 <p class="small">Se não achar, digite a descrição na própria linha. Ela fica salva neste computador e sai certa da próxima vez. Códigos já consultados saem na hora, mesmo sem internet.</p>
-</section>
-<section>
+</div>
+<div class="panel">
 <h2>Conexão</h2>
 <p class="small" style="margin-top:0">O site consulta o Open Food Facts, que não precisa de chave. Se você tiver o token gratuito do Cosmos (cosmos.bluesoft.com.br), cole aqui para ele tentar o Cosmos primeiro.</p>
 <input id="tok" placeholder="Token do Cosmos (opcional)">
 <div class="bar"><button class="alt" id="eTest">Testar conexão</button><span id="eTestMsg" class="small" role="status"></span></div>
+</div>
 </section>
+
+<section id="v-corr" class="view hide">
+<h1 class="pt">Correções</h1>
+<p class="sub">Ensine o site a escrever as descrições do seu jeito.</p>
+<div class="panel" id="descSec">
+<h2>Descrição dos produtos</h2>
+<p class="small" style="margin-top:0">O nome vem da nota fiscal e o site já corrige sozinho o que consegue (veja a coluna Status). Se ainda faltar algo, escreva aqui a correção, uma por linha, no formato <b>ABREVIAÇÃO=TEXTO COMPLETO</b>, por exemplo: <b>ROSQ=ROSQUINHA</b> ou <b>PAO MEL=PÃO DE MEL</b>. As correções ficam salvas neste computador e valem para todas as notas.</p>
+<textarea id="dic" style="min-height:90px" placeholder="ROSQ=ROSQUINHA&#10;PAO MEL=PÃO DE MEL"></textarea>
+<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gAuto" checked> Corrigir e completar a descrição automaticamente (separa palavras coladas, expande abreviações, corrige erro de digitação e avisa o que mudou)</label>
+<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gUn" checked> Número solto no fim do nome vira gramas (500 vira 500G)</label>
+<button id="saveDic">Salvar e aplicar</button>
+</div>
+<div class="panel">
+<h2>Memória deste computador</h2>
+<p class="small" style="margin-top:0" id="memInfo"></p>
+<button class="alt" id="clearMem">Apagar equivalências salvas</button>
+</div>
+</section>
+
+<section id="v-ajuda" class="view hide help">
+<h1 class="pt">Ajuda</h1>
+<p class="sub">Como usar o Gestão R&amp;M.</p>
+<div class="panel">
+<h3 style="margin-top:0">Passo a passo</h3>
+<ol>
+<li>Em <b>Notas</b>, clique na área tracejada e escolha o XML (pode escolher vários).</li>
+<li>Confira a tabela. Linhas com <b>Conferir</b> pedem um olhar antes de usar o preço.</li>
+<li>Clique em <b>Copiar para a planilha</b> e cole a partir da coluna do código de barras.</li>
+</ol>
+<h3>Como o custo é calculado</h3>
+<ul>
+<li>Custo unitário é o preço de cada item solto: valor bruto do item na nota dividido pelo número de itens.</li>
+<li>Desconto nunca entra na conta.</li>
+<li>Item sem peso identificável aparece como NÃO IDENTIFICADO.</li>
+<li>Item de peso variável mostra o custo por KG.</li>
+<li>Cada XML é uma nota separada, e itens repetidos na nota são normais.</li>
+</ul>
+<h3>Perguntar sobre a nota</h3>
+<p>Na tela da nota, use o campo de perguntas. Exemplos: <b>qual o SKU do código 78925</b>, <b>qual o código de barras do SKU 5003943</b>, <b>quanto custa requeijão light</b>, <b>quantos itens tem a nota</b>. A resposta sai direto do XML, sem internet e sem inventar nada.</p>
+<h3>Lista de produtos</h3>
+<p>Na nota aberta, use <b>Lista de produtos</b> para receber o resultado na ordem da sua planilha. Se o site não achar um produto pelo nome, escreva <b>texto; SKU</b> e ele guarda a equivalência.</p>
+<h3>Códigos de barras</h3>
+<p>Em <b>Códigos de barras</b>, bipe quantos quiser e copie todas as descrições de uma vez. Se não achar um código, digite a descrição na linha: ela fica salva.</p>
+<h3>Correções</h3>
+<p>Em <b>Correções</b>, ensine abreviações no formato ABREVIAÇÃO=TEXTO COMPLETO.</p>
+<h3>Seus dados</h3>
+<p>As correções, equivalências e descrições ficam salvas neste navegador. Se trocar de navegador ou limpar os dados dele, elas somem.</p>
+</div>
+</section>
+
 </main>
 </div>
 <script>
@@ -380,9 +491,9 @@ function danfe(n){
 <style>
 @page{size:A4;margin:10mm}
 body{font:11px/1.35 Arial,Helvetica,sans-serif;color:#000;margin:0;padding:14px}
-h1{font-size:15px;margin:0 0 2px}h2{font-size:11px;margin:12px 0 4px;background:#F26B00;color:#fff;padding:3px 6px}
-.bar{background:#FFF3EA;border:1px solid #F26B00;padding:8px 10px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.bar button{background:#F26B00;color:#fff;border:0;padding:7px 14px;font:bold 12px Arial;cursor:pointer;border-radius:3px}
+h1{font-size:15px;margin:0 0 2px}h2{font-size:11px;margin:12px 0 4px;background:#0B2545;color:#fff;padding:3px 6px}
+.bar{background:#EAF1FB;border:1px solid #0B2545;padding:8px 10px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{background:#0B2545;color:#fff;border:0;padding:7px 14px;font:bold 12px Arial;cursor:pointer;border-radius:3px}
 .g{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #999}
 .c{padding:4px 6px;border-right:1px solid #ccc;border-bottom:1px solid #ccc;min-height:30px}
 .c span{display:block;font-size:8.5px;color:#555;text-transform:uppercase}
@@ -478,19 +589,68 @@ async function consulta(code){
   const c=eCache();c[code]={d,s:fonte};if(n!==code)c[n]={d,s:fonte};eSave(c);
   return{d,s:fonte};
 }
+var copiado=false;
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function stepsHtml(){
+  const has=notes.length>0,st=[has?'done':'cur',has?(copiado?'done':'cur'):'todo',copiado?'done':'todo'],lab=['Enviar XML','Conferir','Copiar'];
+  return lab.map((l,i)=>`<span class="step ${st[i]}"><span class="dot ${st[i]}">${st[i]==='done'?ic('check'):i+1}</span>${l}</span>`+(i<2?`<span class="line ${st[i]==='done'?'done':''}"></span>`:'')).join('');
+}
 function render(){
-  $('#tabs').innerHTML=notes.map((n,i)=>`<button class="${i===cur?'sel':''}" data-i="${i}">Nota ${esc(n.nf||i+1)} - ${esc(n.emit.slice(0,28))}</button>`).join('');
+  $('#tabs').innerHTML=notes.length>1?notes.map((n,i)=>`<button class="${i===cur?'sel':''}" data-i="${i}">Nota ${esc(n.nf||i+1)} - ${esc(n.emit.slice(0,28))}</button>`).join(''):'';
+  $('#steps').innerHTML=stepsHtml();
+  const dr=$('#drop');dr.classList.toggle('compact',notes.length>0);
+  dr.innerHTML=notes.length?`${ic('file')}<b style="font-size:14px">${esc(notes[cur].name||'Nota carregada')}</b><span class="r">Adicionar ou trocar nota (clique ou arraste)</span>`:`${ic('upload')}<br><b>Clique aqui ou arraste os arquivos XML</b><br><span class="small">Você pode enviar várias notas. Cada nota é tratada separadamente.</span>`;
   $('#listSec').classList.toggle('hide',!notes.length);
-  $('#resSec').classList.toggle('hide',!notes.length);$('#descSec').classList.toggle('hide',!notes.length);
+  $('#resSec').classList.toggle('hide',!notes.length);
   if(!notes.length)return;
   const n=notes[cur];
-  $('#info').innerHTML=`<b>${esc(n.emit)}</b> - NF-e ${esc(n.nf)}, emitida em ${esc(n.data)}. ${n.items.length} itens, valor bruto R$ ${fmt(parseFloat(n.vNF)||0)}.`+(Math.abs(n.items.reduce((a,i)=>a+i.vProd,0)-(parseFloat(n.vNF)||0))>0.05?' <b>Atenção: a soma dos itens não bate com o total da nota.</b>':' Soma dos itens confere com o total da nota.');
+  const soma=n.items.reduce((a,i)=>a+i.vProd,0),tot=parseFloat(n.vNF)||0,bate=Math.abs(soma-tot)<=0.05;
+  $('#info').innerHTML=`<div class="cards"><div class="card"><small>Fornecedor</small><b title="${esc(n.emit)}">${esc(n.emit)}</b></div><div class="card"><small>Nota</small><b>${esc(n.nf)}</b><em>Emitida em ${esc(n.data)}</em></div><div class="card"><small>Itens</small><b>${n.items.length}</b></div><div class="card"><small>Valor bruto dos produtos</small><b>R$ ${fmt(tot)}</b></div></div>`+
+    `<div class="ck ${bate?'ok':'warn'}">${ic(bate?'check':'alert')}${bate?'Soma dos itens confere com o total da nota.':'Atenção: a soma dos itens não bate com o total da nota.'}</div>`;
+  let nOk=0,nChk=0;
   $('#body').innerHTML=viewRows(n).map(({r,lista})=>{
-    if(!r)return`<tr class="bad"><td></td><td>${esc(lista)}</td><td></td><td class="n">NÃO ENCONTRADO</td><td>Passe o SKU: texto; SKU</td></tr>`;
+    if(!r){nChk++;return`<tr class="bad"><td></td><td>${esc(lista)}</td><td></td><td class="n cst">NÃO ENCONTRADO</td><td><span class="bd bad">Não encontrado</span><div class="obs">Passe o SKU: texto; SKU</div></td></tr>`}
     const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
     const d=descricao(r.nome);
     const ob=(r.obs+' '+(d.notas.length?'Descrição ajustada: '+d.notas.join('; ')+'. ':'')+(d.alertas.length?'Conferir descrição: '+d.alertas.join('; ')+'.':'')).trim();
-    return`<tr class="${r.tipo==='ni'||r.obs||d.alertas.length?'bad':''}"><td>${esc(r.ean)}</td><td>${esc(d.texto)}${lista?'<br><span class="small">Lista: '+esc(lista)+'</span>':''}</td><td>${r.un}</td><td class="n">${c}</td><td class="small">${esc(ob)}</td></tr>`}).join('');
+    const st=r.tipo==='ni'?'ni':(r.obs||d.alertas.length)?'chk':'ok';
+    if(st==='ok')nOk++;else nChk++;
+    const bd=st==='ok'?`<span class="bd ok">${ic('check')}Certo</span>`:st==='ni'?'<span class="bd bad">Não identificado</span>':'<span class="bd cf">Conferir</span>';
+    return`<tr class="${st==='ok'?'':'bad'}"><td class="mono">${esc(r.ean)}</td><td>${esc(d.texto)}${lista?'<br><span class="small">Lista: '+esc(lista)+'</span>':''}</td><td>${r.un}</td><td class="n cst">${c}</td><td>${bd}${ob?'<div class="obs">'+esc(ob)+'</div>':''}</td></tr>`}).join('');
+  $('#cnt').textContent=nOk+' certos · '+nChk+' para conferir';
+}
+
+const QSTOP=new Set(['QUAL','QUAIS','QUANTO','QUANTOS','CUSTA','CUSTO','PRECO','VALOR','SKU','CODIGO','COD','BARRAS','BARRA','EAN','GTIN','DESSE','DESTE','ESSE','ESTE','ITEM','ITENS','PRODUTO','PRODUTOS','NOTA','ME','DIGA','MOSTRE','MOSTRA','TEM','TEMOS','QUERO','SABER','PARA','PRA','SOBRE','UM','UMA','OS','AS','NO','NA','NOS','NAS','POR','QUE','SE','EXISTE','ACHA','ACHE','BUSCA','BUSCAR','PROCURA','PROCURAR','CADE']);
+function resTabela(x,idxs){
+  const linhas=idxs.map(i=>{const r=x.rows[i],it=x.items[i];
+    const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
+    return`<tr><td class="mono">${esc(it.cProd)}</td><td class="mono">${esc(r.ean||'-')}</td><td>${esc(descricao(r.nome).texto)}</td><td class="n cst">${c}</td></tr>`}).join('');
+  return`<div class="wrap"><table><thead><tr><th>SKU</th><th>Código de barras</th><th>Descrição</th><th class="n">Custo unitário (R$)</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+function perguntar(q){
+  const t=norm(q);
+  if(!t)return'<p>Digite uma pergunta. Exemplo: qual o SKU do código 78925</p>';
+  const n=notes[cur],quem=x=>esc(x.emit)+' · NF '+esc(x.nf),outras=notes.filter(x=>x!==n);
+  const dig=(t.match(/\d+/g)||[]).filter(x=>x.length>=3).sort((a,b)=>b.length-a.length)[0];
+  let achar,rotulo;
+  if(dig){
+    achar=x=>x.items.map((it,i)=>i).filter(i=>{const it=x.items[i],sk=it.cProd.replace(/\D/g,'');return[it.cEAN,it.cEANTrib].some(e=>/^\d+$/.test(e||'')&&e.includes(dig))||(sk!==''&&sk.includes(dig))});
+    rotulo='com "'+esc(dig)+'" no código de barras ou no SKU';
+  }else if(/QUANTOS (ITENS|PRODUTOS)|NUMERO DE (ITENS|PRODUTOS)|TOTAL DE ITENS/.test(t)){
+    return'<p>Esta nota ('+quem(n)+') tem <b>'+n.items.length+' itens</b>.</p>';
+  }else if(/VALOR (TOTAL|DA NOTA)|TOTAL DA NOTA|QUANTO FOI A NOTA/.test(t)){
+    return'<p>Valor bruto dos produtos da nota ('+quem(n)+'): <b>R$ '+fmt(parseFloat(n.vNF)||0)+'</b>.</p>';
+  }else{
+    const a=toks(q).filter(w=>!QSTOP.has(w));
+    if(!a.length)return'<p>Não entendi. Tente, por exemplo: <b>qual o SKU do código 78925</b>, <b>quanto custa requeijão light</b> ou <b>quantos itens tem a nota</b>.</p>';
+    achar=x=>{const lim=a.length>=2?0.6:1;return x.items.map((it,i)=>[i,score(a,toks(it.xProd))]).filter(p=>p[1]>=lim).sort((p,o)=>o[1]-p[1]).slice(0,10).map(p=>p[0])};
+    rotulo='parecidos com "'+esc(a.join(' ').toLowerCase())+'"';
+  }
+  const mine=achar(n);let h='';
+  if(mine.length)h+='<p>Achei <b>'+(mine.length===1?'1 item':mine.length+' itens')+'</b> '+rotulo+' na nota '+quem(n)+':</p>'+resTabela(n,mine);
+  else h+='<p>Não achei nenhum item '+rotulo+' na nota '+quem(n)+'.</p>';
+  outras.forEach(x=>{const ids=achar(x);if(ids.length)h+='<h4>Também em outra nota: '+quem(x)+'</h4>'+resTabela(x,ids)});
+  return h;
 }
 
 function copy(text,sel){
@@ -513,7 +673,7 @@ async function addFiles(files){
     const n=parse(await f.text(),f.name);
     if(n)notes.push(n);else alert('Não consegui ler o arquivo '+f.name+'. Confira se é o XML de uma NF-e.');
   }
-  cur=notes.length?notes.length-1:0;render();
+  cur=notes.length?notes.length-1:0;copiado=false;render();
 }
 
 const drop=$('#drop'),file=$('#file');
@@ -523,12 +683,12 @@ file.onchange=()=>{addFiles([...file.files]);file.value=''};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
 drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles([...e.dataTransfer.files])};
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;$('#list').value='';render()}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;$('#list').value='';copiado=false;$('#askOut').classList.add('hide');render()}};
 $('#apply').onclick=()=>{applyList(notes[cur],$('#list').value);render()};
 $('#clearList').onclick=()=>{notes[cur].view=null;$('#list').value='';render()};
 $('#pdf').onclick=()=>abrirPdf(notes[cur]);
-$('#cpSheet').onclick=()=>copy(lines('sheet'));
-$('#cpTwo').onclick=()=>copy(lines('two'));
+$('#cpSheet').onclick=()=>{copy(lines('sheet'));copiado=true;$('#steps').innerHTML=stepsHtml()};
+$('#cpTwo').onclick=()=>{copy(lines('two'));copiado=true;$('#steps').innerHTML=stepsHtml()};
 $('#clearMem').onclick=()=>{if(confirm('Apagar todas as equivalências salvas?')){saveMem({});memInfo()}};
 $('#saveDic').onclick=()=>{
   const d=$('#dic').value.split(/\r?\n/).map(l=>l.split('=')).filter(a=>a.length>=2&&a[0].trim()&&a.slice(1).join('=').trim()).map(a=>[a[0].trim().toUpperCase(),a.slice(1).join('=').trim()]);
@@ -579,8 +739,16 @@ async function testaConexao(){
     catch(e){out.push('Cosmos: não funcionou ('+e.message+'), pode ser token errado ou bloqueio do navegador')}}
   m.textContent=out.join(' · ');
 }
-$('#openEan').onclick=()=>{$('#eanScreen').classList.remove('hide');document.body.style.overflow='hidden';try{$('#tok').value=localStorage.getItem(TK)||''}catch(e){}renderEan();$('#eanIn').focus()};
-$('#closeEan').onclick=()=>{$('#eanScreen').classList.add('hide');document.body.style.overflow=''};
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
+  document.querySelectorAll('.nav').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('sel',on);b.setAttribute('aria-current',on?'page':'false')});
+  if(v==='barras'){try{$('#tok').value=localStorage.getItem(TK)||''}catch(e){}renderEan();$('#eanIn').focus()}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav').forEach(b=>{b.onclick=()=>go(b.dataset.v)});
+function fazPergunta(){const o=$('#askOut');o.innerHTML=perguntar($('#askIn').value);o.classList.remove('hide')}
+$('#askBtn').onclick=fazPergunta;
+$('#askIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fazPergunta()}};
 $('#eanIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';if(v.trim())addCodes(v)}};
 $('#eanIn').onpaste=e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[\n\r\s,;]/.test(t.trim())){e.preventDefault();addCodes(t)}};
 $('#eCopy').onclick=()=>{
@@ -598,6 +766,7 @@ $('#eBody').addEventListener('change',e=>{
 });
 $('#tok').onchange=e=>{try{localStorage.setItem(TK,e.target.value.trim())}catch(err){}};
 $('#eTest').onclick=testaConexao;
+render();
 memInfo();
 </script>
 </body>
