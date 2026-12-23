@@ -209,6 +209,10 @@ input.di{width:100%;padding:6px 8px;border:1.5px solid var(--bd);border-radius:6
 </ul>
 <h3>Perguntar sobre a nota</h3>
 <p>Na tela da nota, use o campo de perguntas. Exemplos: <b>qual o SKU do código 78925</b>, <b>qual o código de barras do SKU 5003943</b>, <b>quanto custa requeijão light</b>, <b>quantos itens tem a nota</b>. A resposta sai direto do XML, sem internet e sem inventar nada.</p>
+<h3>Código de barras da caixa</h3>
+<p>Algumas notas trazem só o código da caixa (14 dígitos). Nesse caso o site calcula o código do item solto a partir dele e marca <b>Calculado, conferir</b>. Se a nota não traz código (SEM GTIN), a coluna fica vazia. Para ter certeza de um código calculado, confira em Códigos de barras.</p>
+<h3>Caixa sem quantidade</h3>
+<p>O site lê C6, C12, C24, PC/6 e parecidos como itens por caixa. Quando não há quantidade em lugar nenhum, aparece NÃO IDENTIFICADO e um campo na linha para você digitar quantos itens vêm na caixa. O site guarda a resposta para as próximas notas do mesmo fornecedor.</p>
 <h3>Lista de produtos</h3>
 <p>Na nota aberta, use <b>Lista de produtos</b> para receber o resultado na ordem da sua planilha. Se o site não achar um produto pelo nome, escreva <b>texto; SKU</b> e ele guarda a equivalência.</p>
 <h3>Códigos de barras</h3>
@@ -226,6 +230,16 @@ input.di{width:100%;padding:6px 8px;border:1.5px solid var(--bd);border-radius:6
 const $=s=>document.querySelector(s);
 const MEM='gestao_rm_equivalencias';
 const BOX=['CX','CXA','CX.','CAIXA','FD','FARDO','DP'];
+const BOX2=BOX.concat(['BD','PC']);
+const CXK='gestao_rm_cx';
+const cxLoad=()=>{try{return JSON.parse(localStorage.getItem(CXK)||'{}')}catch(e){return {}}};
+const cxGet=(e,c)=>{const v=+cxLoad()[e+'|'+c];return v>=2?v:0};
+const cxSet=(e,c,v)=>{try{const m=cxLoad();m[e+'|'+c]=v;localStorage.setItem(CXK,JSON.stringify(m))}catch(x){}};
+function boxN(d){
+  let m=d.match(/\bPC\s*\/\s*(\d{1,3})\b/)||d.match(/(?:^|[\s*])C(\d{1,3})(?=\s|$)/)||d.match(/\d(?:ML|LT|L|G|KG)C(\d{1,3})\b/);
+  const k=m?+m[1]:0;return k>=2&&k<=60?k:0;
+}
+function dg12(b){let t=0;for(let i=0;i<12;i++)t+=(+b[i])*(i%2?3:1);return(10-t%10)%10}
 let notes=[],cur=0;
 
 const loadMem=()=>{try{return JSON.parse(localStorage.getItem(MEM)||'{}')}catch(e){return {}}};
@@ -241,9 +255,9 @@ function getDic(){try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e)
 
 const W=t=>new Set(t.split(/\s+/).filter(Boolean));
 const VOC=W(`BISCOITO BOLACHA PAO MEL QUEIJO LEITE CONDENSADO CREME ARROZ FEIJAO MACARRAO ESPAGUETE MASSA MOLHO TOMATE EXTRATO MAIONESE KETCHUP MOSTARDA SAL ACUCAR CAFE CHA SUCO REFRIGERANTE REFRESCO AGUA MINERAL GAS OLEO SOJA AZEITE VINAGRE FARINHA TRIGO MANDIOCA MILHO FUBA AMIDO FERMENTO CHOCOLATE ACHOCOLATADO GRANULADO BOMBOM BALA PIRULITO SORVETE PICOLE GELATINA PUDIM DOCE GOIABADA BANANADA COCO AMENDOIM CASTANHA NOZES PASSAS UVA MORANGO LARANJA LIMAO MARACUJA ABACAXI MACA PERA BANANA MANGA GOIABA PESSEGO ABACATE MELANCIA MAMAO CENOURA BATATA CEBOLA ALHO ALFACE BROCOLIS COUVE FLOR FLORETE ERVILHA SELETA LEGUMES VEGETAIS VEGETAL CARNE BOVINA SUINA FRANGO PEIXE FILE TILAPIA CAMARAO LINGUICA SALSICHA HAMBURGUER PRESUNTO MORTADELA SALAME BACON COPA PERU PEITO COXA SOBRECOXA ASA COSTELA PICANHA ALCATRA PATINHO ACEM MOIDA COSTELINHA LASANHA PIZZA EMPANADO EMPANADA NUGGETS KIBE COXINHA PASTEL YAKISOBA TORTA MARGARINA MANTEIGA REQUEIJAO IOGURTE NATURAL DESNATADO LIGHT ZERO INTEGRAL TRADICIONAL CREMOSO RICOTA MUSSARELA PARMESAO PRATO MINAS COALHO CHEDDAR FATIADO FATIADA FATIAS FINAS DEFUMADO DEFUMADA CONGELADO CONGELADA RESFRIADO RESFRIADA TEMPERADO TEMPERADA DESFIADO DESFIADA COZIDO COZIDA CRU RALADO PICADO INTEIRO PEDACO PACOTE CAIXA UNIDADE FARDO LATA GARRAFA SACHE POUCH BANDEJA SABOR CALABRESA BOLONHESA SALMAO ATUM SARDINHA RACAO CAES GATOS ADULTOS ADULTO FILHOTES FILHOTE CASTRADOS JUNIOR PEQUENO PORTE MIX CARNES PATE BIFINHOS PETISCO SABAO PO LIQUIDO AMACIANTE DETERGENTE SABONETE SHAMPOO CONDICIONADOR DENTAL PAPEL HIGIENICO TOALHA ESPONJA PROMOCIONAL BAGUETE ROSQUINHA POLVILHO FERMENTADO MISTA MISTO CAIXA SABORES BASE FRIA FATIADOS LEGUME FRITAS FRITA CHEESE PICANHA LITROS LITRO CHICKEN POCKET BOWLS PURE MOLHO BRANCO SUGO TIRAS TIRA DRUMETTE CORACAO SHOYU BRASA ESTILO CASEIRO CASEIRA PEQUENA GRANDE MEDIO MEDIA INTEGRAIS AVEIA GRANOLA CEREAL BARRA BARRAS CHOCOLATE LEITE NINHO ACHOCOLATADO COMPOSTO LACTEO BEBIDA LACTEA GELEIA CATUPIRY LEVE VAPOR GRAOS GRAO FOLHA FOLHAS TEMPERO PIMENTA ORIGANO COLORAU CALDO CUBO CUBOS FIOS FIO OVOS OVO BRANCOS COR VERMELHO VERMELHOS TIPO SEM COM LACTOSE GLUTEN ACUCAR AÇUCAR SALGADO DOCES PORCAO PORCOES FETUCCINI FUSILLI PENNE PARAFUSO`);
-const BRANDS=W(`NESTLE SADIA PERDIGAO SEARA QUALY GALBANI CHAMBINHO CHAMYTO CHANDELLE CASSINI RESERVA ONE SPECIAL DOG CAT ULTRALIFE SUPER APIM CHESTER BRF ITAMBE PIRACANJUBA ELEGE PARATI SOUTH FRY BIG POP MINI HOT MAC'N VANNAMEI AMANT SOLTISSIMO CATUPIRY ACTIVIA DANONE YAKULT VIGOR TIROLEZ PRESIDENT AURORA FRIMESA BAUDUCCO MARILAN VITARELLA TODDY ADRIA PILAO MELITTA CAMIL KICALDO MARATA PULLMAN PLUS VITA WICKBOLD SEVEN BOYS BAUDUCCO`);
+const BRANDS=W(`NESTLE SADIA PERDIGAO SEARA QUALY GALBANI CHAMBINHO CHAMYTO CHANDELLE CASSINI RESERVA ONE SPECIAL DOG CAT ULTRALIFE SUPER APIM CHESTER BRF ITAMBE PIRACANJUBA ELEGE PARATI SOUTH FRY BIG POP MINI HOT MAC'N VANNAMEI AMANT SOLTISSIMO CATUPIRY ACTIVIA DANONE YAKULT VIGOR TIROLEZ PRESIDENT AURORA FRIMESA BAUDUCCO MARILAN VITARELLA TODDY ADRIA PILAO MELITTA CAMIL KICALDO MARATA PULLMAN PLUS VITA WICKBOLD SEVEN BOYS BAUDUCCO ESPUMANTE COQUETEL ENERGETICO SAUVIGNON CHARDONNAY CHAMPAGNE PROSECCO MOSCATEL MERLOT CABERNET MALBEC TANQUERAY ABSOLUT SMIRNOFF CASILLERO DIABLO CASAL GARCIA SALTON CHANDON MAROMBA ETERNITY SANTOME BARREIRO VELHO JOHNNIE WALKER DOMECQ XEQUE MATE CANTINHO VALE PITU CONHAQUE CACHACA WATERMELON STRAWBERRY WHISKY WHISKEY VODKA APEROL CYNAR BALY ROCKS DREHER SELETA ALCOOL`);
 const KEEP=W(`SD PD PDG PT CX UN UND PCT KG G GR ML L DE DA DO EM COM SEM E C PD PERD PROMO SUPER`);
-const AB2={FGO:'FRANGO',FRG:'FRANGO',LING:'LINGUICA',QJO:'QUEIJO',QJ:'QUEIJO',REQ:'REQUEIJAO',TRAD:'TRADICIONAL',CONG:'CONGELADO',DEF:'DEFUMADO',FAT:'FATIADO',EMP:'EMPANADO',EMPAN:'EMPANADO',PRES:'PRESUNTO',BOLON:'BOLONHESA',TEMP:'TEMPERADO',DESF:'DESFIADO',VEG:'VEGETAL',IOG:'IOGURTE',CHOC:'CHOCOLATE',MORAN:'MORANGO',BISC:'BISCOITO',ROSQ:'ROSQUINHA',REFRIG:'REFRIGERANTE',ACUC:'ACUCAR',MACARR:'MACARRAO',ESPAG:'ESPAGUETE',LAS:'LASANHA',HAMB:'HAMBURGUER',MUSS:'MUSSARELA',PARM:'PARMESAO',CALAB:'CALABRESA',TOM:'TOMATE',CONGELAD:'CONGELADO',PEDAC:'PEDACO',PTO:'PEITO',COZ:'COZIDO',SAD:'SADIA',MOL:'MOLHO',BCO:'BRANCO',BOV:'BOVINA',SUI:'SUINA',PERD:'PERDIGAO',NABRASA:'NA BRASA',BROC:'BROCOLIS',CERV:'CERVEJA'};
+const AB2={FGO:'FRANGO',FRG:'FRANGO',LING:'LINGUICA',QJO:'QUEIJO',QJ:'QUEIJO',REQ:'REQUEIJAO',TRAD:'TRADICIONAL',CONG:'CONGELADO',DEF:'DEFUMADO',FAT:'FATIADO',EMP:'EMPANADO',EMPAN:'EMPANADO',PRES:'PRESUNTO',BOLON:'BOLONHESA',TEMP:'TEMPERADO',DESF:'DESFIADO',VEG:'VEGETAL',IOG:'IOGURTE',CHOC:'CHOCOLATE',MORAN:'MORANGO',BISC:'BISCOITO',ROSQ:'ROSQUINHA',REFRIG:'REFRIGERANTE',ACUC:'ACUCAR',MACARR:'MACARRAO',ESPAG:'ESPAGUETE',LAS:'LASANHA',HAMB:'HAMBURGUER',MUSS:'MUSSARELA',PARM:'PARMESAO',CALAB:'CALABRESA',TOM:'TOMATE',CONGELAD:'CONGELADO',PEDAC:'PEDACO',PTO:'PEITO',COZ:'COZIDO',SAD:'SADIA',MOL:'MOLHO',BCO:'BRANCO',BOV:'BOVINA',SUI:'SUINA',PERD:'PERDIGAO',NABRASA:'NA BRASA',BROC:'BROCOLIS',CERV:'CERVEJA',ESP:'ESPUMANTE',COQ:'COQUETEL',TTO:'TINTO',SAUV:'SAUVIGNON'};
 const VOCARR=[...VOC];
 const FRASES=[
  [/\bPAO (MEL|QUEIJO|ALHO|FORMA)\b/g,'PAO DE $1'],[/\bDOCE (LEITE|ABOBORA)\b/g,'DOCE DE $1'],[/\bLEITE (COCO)\b/g,'LEITE DE $1'],
@@ -251,6 +265,7 @@ const FRASES=[
  [/\bFARINHA (TRIGO|MANDIOCA|MILHO)\b/g,'FARINHA DE $1'],[/\bOLEO (SOJA|MILHO|GIRASSOL)\b/g,'OLEO DE $1'],[/\bLEITE PO\b/g,'LEITE EM PO'],
  [/\bFILE (TILAPIA|FRANGO|PEIXE|PEITO)\b/g,'FILE DE $1'],[/\bPEITO (FRANGO|PERU)\b/g,'PEITO DE $1'],[/\bPATE (PRESUNTO|FRANGO|PEITO|FIGADO|ATUM)\b/g,'PATE DE $1'],
  [/\bBOLO (CENOURA|CHOCOLATE|FUBA|LARANJA|MILHO)\b/g,'BOLO DE $1'],[/\bGELEIA (MORANGO|UVA|GOIABA)\b/g,'GELEIA DE $1'],[/\bSUCO (LARANJA|UVA|MARACUJA|LIMAO|ABACAXI|GOIABA|MANGA)\b/g,'SUCO DE $1'],
+ [/\bV BARREIRO\b/g,'VELHO BARREIRO'],[/\bJ WALKER\b/g,'JOHNNIE WALKER'],[/\bSAN TOME\b/g,'SANTOME'],[/\bS\/ALCOOL\b/g,'SEM ALCOOL'],[/\b(?<!VINHO )CASAL GARCIA\b/g,'VINHO CASAL GARCIA'],
  [/\bCARNE (SOL|PORCO)\b/g,'CARNE DE $1'],[/\bCALDO (GALINHA|CARNE|LEGUMES)\b/g,'CALDO DE $1']
 ];
 function d1(a,b){
@@ -276,7 +291,7 @@ function corrige(t){
   const c=VOCARR.filter(w=>w.length>=6&&d1(t,w));
   return c.length===1?c[0]:null;
 }
-const LIQ=/\b(SUCO|REFRIGERANTE|REFRESCO|AGUA|OLEO|VINAGRE|CERVEJA|VINHO|ENERGETICO|ISOTONICO|AZEITE)\b/;
+const LIQ=/\b(SUCO|REFRIGERANTE|REFRESCO|AGUA|OLEO|VINAGRE|CERVEJA|VINHO|ENERGETICO|ISOTONICO|AZEITE|ESPUMANTE|GIN|VODKA|VODCA|WHISKY|WHISKEY|CACHACA|CONHAQUE|LICOR|APEROL|TINTO|ROSE|BRUT|PISCO|COQUETEL|CHAMPAGNE|TEQUILA|RUM|SAUVIGNON|BLANC|MERLOT|CABERNET|MALBEC|CHARDONNAY|ALCOOL)\b/;
 function descricao(n){
   const notas=[],alertas=[];
   let x=n;
@@ -318,7 +333,7 @@ function peso(d){
   return m?parseFloat(m[1].replace(',','.')):null;
 }
 const CXKG=/\bCX\s*\d+(?:[.,]\d+)?\s*KG\b/g;
-const limpaNome=x=>x.replace(/([a-zà-ú])([A-ZÀ-Ú])/g,'$1 $2').replace(/([A-Za-zÀ-ú]{4,})(\d)/g,'$1 $2').replace(/\s-\s\d+$/,'').replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*(?:C\/\s*)?\d+\s*(?:UNIDADES|UNID|UND|UN)\b/gi,'').replace(/\s*\bC\/\s*(\d{1,3})\s*(?:UNIDADES|UNID|UND|UN)\b/gi,(m,k)=>+k>=6?'':m).replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*C?\/\s*\d+\b/gi,'').replace(/\b\d+\s*X\s*(?=\d+(?:[.,]\d+)?\s*(KG|GR|G|ML|L|UNIDADES|UNID|UND|UN|FLS|FOLHAS)\b)/gi,'').replace(/REQUEIJAPO/gi,'REQUEIJAO').replace(/\s+/g,' ').trim().toUpperCase();
+const limpaNome=x=>x.replace(/[`´]/g,"'").replace(/^\s*UN\s*-\s*/i,'').replace(/([A-Za-zÀ-ú])\.(?=[A-Za-zÀ-ú0-9])/g,'$1 ').replace(/([a-zà-ú])([A-ZÀ-Ú])/g,'$1 $2').replace(/([A-Za-zÀ-ú]{4,})(\d)/g,'$1 $2').replace(/\b(BCO|SAUV|TTO)(\d)/gi,'$1 $2').replace(/\s-\s\d+$/,'').replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*(?:C\/\s*)?\d+\s*(?:UNIDADES|UNID|UND|UN)\b/gi,'').replace(/\s*\bC\/\s*(\d{1,3})\s*(?:UNIDADES|UNID|UND|UN)\b/gi,(m,k)=>+k>=6?'':m).replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*C?\/\s*\d+\b/gi,'').replace(/\b\d+\s*X\s*(?=\d+(?:[.,]\d+)?\s*(KG|GR|G|ML|L|UNIDADES|UNID|UND|UN|FLS|FOLHAS)\b)/gi,'').replace(/\s*\bPC\s*\/\s*\d+\b/gi,'').replace(/(\d(?:ML|LT|L|G|KG))C\d{1,3}\b/gi,'$1').replace(/(^|\s)\*?C\d{1,3}(?=\s|$)/gi,'$1').replace(/(\d)\s*(?:LITROS?|LTS?)\b/gi,'$1L').replace(/REQUEIJAPO/gi,'REQUEIJAO').replace(/\s+/g,' ').trim().toUpperCase();
 
 function conteudo(d){
   const m=d.match(/(\d+(?:[.,]\d+)?)\s*(ML|L|GR|G|KG)\b/);if(!m)return null;
@@ -326,14 +341,18 @@ function conteudo(d){
   const v=parseFloat(t.replace(',','.'));
   return{v:/^(L|KG)$/.test(m[2])?v*1000:v,liq:/^(ML|L)$/.test(m[2])};
 }
-function calc(it){
+function calc(it,ovr){
   const d=it.xProd.toUpperCase(),uC=it.uCom.toUpperCase(),uT=it.uTrib.toUpperCase();
   const w=peso(d.replace(CXKG,''));
   const r={ean:'',nome:limpaNome(it.xProd),un:'UNID.',packs:null,custo:null,tipo:'ok',obs:'',cProd:it.cProd};
   const e=it.cEANTrib&&!/SEM/i.test(it.cEANTrib)?it.cEANTrib:(it.cEAN&&!/SEM/i.test(it.cEAN)?it.cEAN:'');
   r.ean=e;
-  if(/^1\d{13}$/.test(e))r.obs='Código da caixa, falta o da unidade. ';
-  if(!e)r.obs+='Sem código de barras na nota. ';
+  if(/^\d{14}$/.test(e)){
+    r.eanCx=e;
+    if(e[0]==='0')r.ean=e.slice(1);
+    else{const b=e.slice(1,13);r.ean=b+dg12(b);r.eanCalc=true;r.eanMsg='Código da caixa na nota: '+e}
+  }
+  if(!e)r.eanMsg='Sem código de barras na nota';
   if(uT==='KG'){
     const kg=it.qTrib,kgc=r2(it.vProd/kg);
     if(/PVAR|INTEIRO|COSTELA|PERU TEMP/.test(d)){r.tipo='var';r.custo=kgc;r.obs+='Peso variável: custo por KG.';return r}
@@ -349,20 +368,24 @@ function calc(it){
   const cont=conteudo(d),unitNota=it.vProd/it.qCom;
   r.cont=cont;
   let n=null,m;
-  if(m=d.match(/(\d+)\s*X\s*\d/)){
+  if(ovr>=2&&BOX2.includes(uC)){n=ovr;r.userQty=ovr}
+  else if(m=d.match(/(\d+)\s*X\s*\d/)){
     if(BOX.includes(uC))n=+m[1];
     else r.obs+='Conferir: a descrição diz '+(d.match(/\d+\s*X\s*\d+(?:[.,]\d+)?[A-Z]*/)||[m[0]])[0].replace(/\s+/g,'')+', mas a nota vende em '+uC+'. Contei '+it.qCom+' ('+uC+') pelo valor unitário da nota (R$ '+fmt(r2(it.vProd/it.qCom))+'). ';
   }
   else if(BOX.includes(uC)&&(m=d.match(/C\/\s*(\d+)|CX\s*\/?\s*(\d+)/)))n=+(m[1]||m[2]);
+  else if(BOX2.includes(uC)&&boxN(d))n=boxN(d);
   else if(m=d.match(/\b(?:CX|CAIXA|FD|FARDO)\s*(?:C\/\s*)?(\d+)\s*(?:UNIDADES|UNID|UND|UN)\b|\bC\/\s*(\d+)\s*(?:UNIDADES|UNID|UND|UN)\b/)){
     const k=+(m[1]||m[2]);
     if((m[1]||k>=6)&&k>=2&&(!cont||unitNota/cont.v>0.10)){n=k;r.obs+='Preço dividido: a descrição indica caixa com '+k+' unidades, custo de cada unidade solta. '}
   }
   let packs;
   if(n)packs=it.qCom*n;
-  else if(BOX.includes(uC)){r.tipo='ni';r.obs+='Caixa sem quantidade na descrição.';return r}
+  else if(BOX.includes(uC)){r.tipo='ni';r.askQty=true;r.obs+='Caixa sem quantidade na descrição. Digite abaixo quantos itens vêm na caixa.';return r}
   else{
     packs=it.qCom;
+    if(boxN(d))r.obs+='Conferir: a descrição indica C'+boxN(d)+', mas a nota vende em '+uC+'. Considerei cada '+uC+' como 1 unidade. ';
+    else if(uC==='BD'||uC==='PC'){r.obs+='Conferir: a nota vende em '+uC+' e a descrição não diz quantos itens vêm. Considerei 1 unidade. ';r.askQty=true}
     if(cont&&((cont.liq&&unitNota/cont.v>0.10)||(!cont.liq&&unitNota/cont.v>0.25)))r.obs+='Conferir: R$ '+fmt(r2(unitNota/cont.v*100))+' por 100'+(cont.liq?'ML':'G')+' parece alto para uma unidade. Pode ser o preço da caixa; confira quantas unidades vêm nela. ';
     if(cont&&((cont.liq&&unitNota/cont.v>0.10)||(!cont.liq&&unitNota/cont.v>0.25)))r.alto=true;
   }
@@ -395,7 +418,7 @@ function parse(txt,name){
   const emit=x.getElementsByTagName('emit')[0],tot=x.getElementsByTagName('ICMSTot')[0];
   const items=dets.map(det=>{const p=det.getElementsByTagName('prod')[0];
     return{cProd:g(p,'cProd'),xProd:g(p,'xProd'),uCom:g(p,'uCom'),qCom:parseFloat(g(p,'qCom')),vProd:parseFloat(g(p,'vProd')),uTrib:g(p,'uTrib'),qTrib:parseFloat(g(p,'qTrib')),cEAN:g(p,'cEAN'),cEANTrib:g(p,'cEANTrib')}});
-  return{name,nf:g(x,'nNF'),data:(g(x,'dhEmi')||g(x,'dEmi')).slice(0,10).split('-').reverse().join('/'),emit:emit?g(emit,'xNome'):'',vNF:tot?g(tot,'vProd'):'',items,rows:ajustaParecidos(items,items.map(calc)),view:null,doc:x};
+  return{name,nf:g(x,'nNF'),data:(g(x,'dhEmi')||g(x,'dEmi')).slice(0,10).split('-').reverse().join('/'),emit:emit?g(emit,'xNome'):'',vNF:tot?g(tot,'vProd'):'',items,rows:ajustaParecidos(items,items.map(it=>calc(it,cxGet(emit?g(emit,'xNome'):'',it.cProd)))),view:null,doc:x};
 }
 
 const STOP=new Set(['DE','DA','DO','COM','C','E','CX','UN','UND','UNID','PCT','PT','KG']);
@@ -452,9 +475,9 @@ function applyList(note,text){
 }
 
 function viewRows(note){
-  if(!note.view)return note.rows.map(r=>({r,lista:''}));
+  if(!note.view)return note.rows.map((r,i)=>({r,lista:'',idx:i}));
   return note.view.map(v=>{
-    if(v.idx<0)return{r:null,lista:v.lista};
+    if(v.idx<0)return{r:null,lista:v.lista,idx:-1};
     const r={...note.rows[v.idx]},it=note.items[v.idx];
     if(v.wl&&it.uTrib.toUpperCase()==='KG'&&(r.tipo==='ni'||r.packs===1)){
       const p=it.qTrib/v.wl,pr=Math.round(p);
@@ -464,7 +487,7 @@ function viewRows(note){
       }
     }
     if(v.flag)r.obs=v.flag+' '+r.obs;
-    return{r,lista:v.lista};
+    return{r,lista:v.lista,idx:v.idx};
   });
 }
 
@@ -607,24 +630,25 @@ function render(){
   const soma=n.items.reduce((a,i)=>a+i.vProd,0),tot=parseFloat(n.vNF)||0,bate=Math.abs(soma-tot)<=0.05;
   $('#info').innerHTML=`<div class="cards"><div class="card"><small>Fornecedor</small><b title="${esc(n.emit)}">${esc(n.emit)}</b></div><div class="card"><small>Nota</small><b>${esc(n.nf)}</b><em>Emitida em ${esc(n.data)}</em></div><div class="card"><small>Itens</small><b>${n.items.length}</b></div><div class="card"><small>Valor bruto dos produtos</small><b>R$ ${fmt(tot)}</b></div></div>`+
     `<div class="ck ${bate?'ok':'warn'}">${ic(bate?'check':'alert')}${bate?'Soma dos itens confere com o total da nota.':'Atenção: a soma dos itens não bate com o total da nota.'}</div>`;
-  let nOk=0,nChk=0;
-  $('#body').innerHTML=viewRows(n).map(({r,lista})=>{
+  let nOk=0,nChk=0,nCalc=0;
+  $('#body').innerHTML=viewRows(n).map(({r,lista,idx})=>{
     if(!r){nChk++;return`<tr class="bad"><td></td><td>${esc(lista)}</td><td></td><td class="n cst">NÃO ENCONTRADO</td><td><span class="bd bad">Não encontrado</span><div class="obs">Passe o SKU: texto; SKU</div></td></tr>`}
     const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
     const d=descricao(r.nome);
     const ob=(r.obs+' '+(d.notas.length?'Descrição ajustada: '+d.notas.join('; ')+'. ':'')+(d.alertas.length?'Conferir descrição: '+d.alertas.join('; ')+'.':'')).trim();
     const st=r.tipo==='ni'?'ni':(r.obs||d.alertas.length)?'chk':'ok';
     if(st==='ok')nOk++;else nChk++;
+    if(r.eanCalc)nCalc++;
     const bd=st==='ok'?`<span class="bd ok">${ic('check')}Certo</span>`:st==='ni'?'<span class="bd bad">Não identificado</span>':'<span class="bd cf">Conferir</span>';
-    return`<tr class="${st==='ok'?'':'bad'}"><td class="mono">${esc(r.ean)}</td><td>${esc(d.texto)}${lista?'<br><span class="small">Lista: '+esc(lista)+'</span>':''}</td><td>${r.un}</td><td class="n cst">${c}</td><td>${bd}${ob?'<div class="obs">'+esc(ob)+'</div>':''}</td></tr>`}).join('');
-  $('#cnt').textContent=nOk+' certos · '+nChk+' para conferir';
+    return`<tr class="${st==='ok'?'':'bad'}"><td class="mono">${esc(r.ean)}${r.eanCalc?'<br><span class="bd cf" title="'+esc(r.eanMsg)+'">Calculado, conferir</span>':''}${!r.eanCalc&&r.eanMsg?'<br><span class="small">'+esc(r.eanMsg)+'</span>':''}</td><td>${esc(d.texto)}${lista?'<br><span class="small">Lista: '+esc(lista)+'</span>':''}</td><td>${r.un}</td><td class="n cst">${c}</td><td>${bd}${ob?'<div class="obs">'+esc(ob)+'</div>':''}${r.userQty?'<div class="obs">Itens por caixa informado por você: '+r.userQty+'</div>':''}${r.askQty&&idx>=0?'<div class="obs"><label>Itens por caixa: <input class="di qty" type="number" min="2" step="1" data-i="'+idx+'" style="width:76px"></label> <button class="alt" data-q="'+idx+'">Aplicar</button></div>':''}</td></tr>`}).join('');
+  $('#cnt').textContent=nOk+' certos · '+nChk+' para conferir'+(nCalc?' · '+nCalc+' código(s) de barras calculado(s) a partir da caixa':'');
 }
 
 const QSTOP=new Set(['QUAL','QUAIS','QUANTO','QUANTOS','CUSTA','CUSTO','PRECO','VALOR','SKU','CODIGO','COD','BARRAS','BARRA','EAN','GTIN','DESSE','DESTE','ESSE','ESTE','ITEM','ITENS','PRODUTO','PRODUTOS','NOTA','ME','DIGA','MOSTRE','MOSTRA','TEM','TEMOS','QUERO','SABER','PARA','PRA','SOBRE','UM','UMA','OS','AS','NO','NA','NOS','NAS','POR','QUE','SE','EXISTE','ACHA','ACHE','BUSCA','BUSCAR','PROCURA','PROCURAR','CADE']);
 function resTabela(x,idxs){
   const linhas=idxs.map(i=>{const r=x.rows[i],it=x.items[i];
     const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
-    return`<tr><td class="mono">${esc(it.cProd)}</td><td class="mono">${esc(r.ean||'-')}</td><td>${esc(descricao(r.nome).texto)}</td><td class="n cst">${c}</td></tr>`}).join('');
+    return`<tr><td class="mono">${esc(it.cProd)}</td><td class="mono">${esc(r.ean||'-')}${r.eanCalc?' <span class="bd cf">calculado</span>':''}</td><td>${esc(descricao(r.nome).texto)}</td><td class="n cst">${c}</td></tr>`}).join('');
   return`<div class="wrap"><table><thead><tr><th>SKU</th><th>Código de barras</th><th>Descrição</th><th class="n">Custo unitário (R$)</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
 }
 function perguntar(q){
@@ -634,7 +658,7 @@ function perguntar(q){
   const dig=(t.match(/\d+/g)||[]).filter(x=>x.length>=3).sort((a,b)=>b.length-a.length)[0];
   let achar,rotulo;
   if(dig){
-    achar=x=>x.items.map((it,i)=>i).filter(i=>{const it=x.items[i],sk=it.cProd.replace(/\D/g,'');return[it.cEAN,it.cEANTrib].some(e=>/^\d+$/.test(e||'')&&e.includes(dig))||(sk!==''&&sk.includes(dig))});
+    achar=x=>x.items.map((it,i)=>i).filter(i=>{const it=x.items[i],sk=it.cProd.replace(/\D/g,'');return[it.cEAN,it.cEANTrib,x.rows[i].ean].some(e=>/^\d+$/.test(e||'')&&e.includes(dig))||(sk!==''&&sk.includes(dig))});
     rotulo='com "'+esc(dig)+'" no código de barras ou no SKU';
   }else if(/QUANTOS (ITENS|PRODUTOS)|NUMERO DE (ITENS|PRODUTOS)|TOTAL DE ITENS/.test(t)){
     return'<p>Esta nota ('+quem(n)+') tem <b>'+n.items.length+' itens</b>.</p>';
@@ -684,6 +708,13 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
 drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles([...e.dataTransfer.files])};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;$('#list').value='';copiado=false;$('#askOut').classList.add('hide');render()}};
+function aplicaQty(i){
+  const n=notes[cur],inp=document.querySelector('input.qty[data-i="'+i+'"]'),v=inp?parseInt(inp.value,10):0;
+  if(!(v>=2)){if(inp)inp.focus();return}
+  cxSet(n.emit,n.items[i].cProd,v);n.rows[i]=calc(n.items[i],v);render();
+}
+$('#body').onclick=e=>{const b=e.target.closest('button[data-q]');if(b)aplicaQty(b.dataset.q)};
+$('#body').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('qty')){e.preventDefault();aplicaQty(e.target.dataset.i)}};
 $('#apply').onclick=()=>{applyList(notes[cur],$('#list').value);render()};
 $('#clearList').onclick=()=>{notes[cur].view=null;$('#list').value='';render()};
 $('#pdf').onclick=()=>abrirPdf(notes[cur]);

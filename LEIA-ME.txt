@@ -30,6 +30,12 @@ Exemplos:
 - qual o valor da nota
 Aceita pedaço do código de barras ou do SKU. Se houver mais de um item, mostra todos. Mostra também se o mesmo código aparece em outra nota enviada.
 
+CAIXAS E CÓDIGO DE BARRAS (NOVO)
+- O site lê C6, C12, C24, *C6, 1Lc6 e PC/6 no nome do produto como itens por caixa (caixa, fardo, bandeja ou pacote) e divide o valor bruto por esse número.
+- Quando a nota traz só o código da CAIXA (14 dígitos), o site calcula o código do item solto (tira o primeiro e o último dígito e recalcula o dígito final) e marca "Calculado, conferir". É um cálculo padrão, mas confirme em Códigos de barras quando precisar ter certeza.
+- Nota com SEM GTIN: a coluna do código fica vazia.
+- Caixa sem quantidade em lugar nenhum: aparece NÃO IDENTIFICADO e um campo "Itens por caixa" na linha. Digite o número e clique em Aplicar (ou Enter). O site guarda a resposta para o mesmo produto do mesmo fornecedor nas próximas notas.
+
 REGRAS DE CÁLCULO
 - Custo = valor bruto do item (vProd). Desconto nunca entra.
 - Custo unitário = preço de cada item solto (uma lata, não a caixa).
