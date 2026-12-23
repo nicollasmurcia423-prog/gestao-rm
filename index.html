@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão R&amp;M</title>
+<style>
+:root{--navy:#0B2545;--navy2:#13315C;--blue:#1B4F9C;--blue2:#153F7C;--gold:#C9A227;--tx:#14243A;--mu:#5B6B7F;--bd:#D8E1EC;--soft:#F3F6FA;--w:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--w);color:var(--tx);font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
+#app{display:flex;min-height:100vh}
+#side{width:228px;flex-shrink:0;background:var(--navy);color:#E6EDF7;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-size:22px;font-weight:700;color:#fff;margin:0 6px;letter-spacing:-.3px}
+.logo::after{content:"";display:block;width:34px;height:3px;background:var(--gold);margin-top:8px}
+.tag{font-size:12px;color:#9FB3CE;margin:6px 6px 22px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#E6EDF7;border:0;border-left:3px solid transparent;border-radius:8px;padding:10px 12px;font:inherit;font-weight:500}
+.nav:hover{background:var(--navy2);border-color:transparent}
+.nav.sel,.nav.sel:hover{background:#fff;color:var(--navy);border-left-color:var(--gold)}
+.ver{margin-top:auto;font-size:11px;color:#7F96B5;padding:0 6px}
+#content{flex:1;min-width:0;padding:28px 34px 60px;max-width:1240px}
+.pt{margin:0;font-size:24px;font-weight:700;color:var(--navy)}
+.sub{margin:2px 0 18px;color:var(--mu)}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-4px}
+.steps{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.step.cur{color:var(--navy);font-weight:600}
+.step.done{color:var(--blue)}
+.dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--bd);color:var(--mu)}
+.dot.cur,.dot.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.dot .i{width:14px;height:14px;vertical-align:0}
+.line{flex:1;height:2px;background:var(--bd);max-width:140px}
+.line.done{background:var(--blue)}
+.drop{border:2px dashed var(--blue);background:var(--soft);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--navy)}
+.drop.on{background:#E3ECF8}
+.drop b{color:var(--blue);font-size:16px}
+.drop .i{width:30px;height:30px;color:var(--blue)}
+.drop.compact{display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:left;border:1px solid var(--bd);background:var(--soft);border-radius:10px}
+.drop.compact .i{width:18px;height:18px}
+.drop.compact b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop.compact .r{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--blue);font-weight:600}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:9px 16px;border:1.5px solid var(--blue);background:var(--blue);color:#fff}
+button:hover{background:var(--blue2);border-color:var(--blue2)}
+button.alt{background:#fff;color:var(--blue)}
+button.alt:hover{background:var(--soft)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.drop:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.tabs:empty{display:none}
+.tabs button{background:#fff;color:var(--blue);padding:6px 12px;border-radius:20px;font-size:13px}
+.tabs button.sel{background:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.card{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:#fff}
+.card small{display:block;color:var(--mu);font-size:12px}
+.card b{display:block;font-size:18px;color:var(--navy);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card em{font-style:normal;font-size:12px;color:var(--mu)}
+.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:12px}
+.ck.ok{color:#1E6B45}
+.ck.warn{color:#A4262C;font-weight:600}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th{color:var(--blue);text-align:left;padding:8px 10px;font-weight:700;border-bottom:2px solid var(--blue);font-size:13px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #E6ECF4;vertical-align:top}
+td.n,th.n{text-align:right}
+td.cst{font-size:15px;font-weight:700;color:var(--navy);white-space:nowrap}
+td.mono{font-family:Consolas,monospace;font-size:13px;white-space:nowrap}
+tr.bad td{background:#FFF8E6}
+.bd{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd.ok{background:#E6F4EC;color:#1E6B45}
+.bd.cf{background:#FDF1D6;color:#8A5A00}
+.bd.bad{background:#FCE8E6;color:#A4262C}
+.bd .i{width:14px;height:14px;vertical-align:-2px}
+.obs{font-size:12px;color:var(--mu);margin-top:4px;max-width:380px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.actions .sp{margin-left:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.panel{border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+details.panel{margin-top:18px}
+details.panel>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:16px}
+textarea{width:100%;min-height:130px;border:1.5px solid var(--bd);border-radius:8px;padding:10px;font:14px/1.4 Consolas,monospace;color:var(--tx)}
+#eanIn{width:100%;font:22px Consolas,monospace;padding:12px;border:2px solid var(--blue);border-radius:10px;color:var(--navy)}
+#tok{width:min(420px,100%);padding:8px;border:1.5px solid var(--bd);border-radius:8px;font:14px Consolas,monospace;color:var(--tx)}
+input.di{width:100%;padding:6px 8px;border:1.5px solid var(--bd);border-radius:6px;font:14px "Segoe UI",Arial,sans-serif;color:var(--tx)}
+.ask{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:10px;padding:6px 8px 6px 12px;margin:4px 0 14px;background:#fff}
+.ask:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--gold)}
+.ask .i{color:var(--mu)}
+.ask input{flex:1;min-width:0;border:0;outline:0;font:inherit;color:var(--tx);padding:6px 0;background:transparent}
+.ans{border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:-4px 0 16px;background:var(--soft)}
+.ans p{margin:0 0 8px}
+.ans h4{margin:12px 0 6px;font-size:13px;color:var(--mu);font-weight:600}
+.ans table{min-width:560px;background:#fff}
+.small{font-size:13px;color:var(--mu)}
+.hide{display:none}
+.help h3{margin:16px 0 4px;font-size:15px;color:var(--navy)}
+.help p,.help li{color:var(--tx);margin:2px 0}
+@media(max-width:860px){#app{flex-direction:column}#side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}.ver,.tag{display:none}.logo{margin:0 12px 0 0}.logo::after{display:none}.nav{width:auto}#content{padding:18px 14px 40px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></symbol>
+<symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+</defs></svg>
+<div id="app">
+<aside id="side">
+<div class="logo">Gestão R&amp;M</div>
+<div class="tag">Custos e cadastro de produtos</div>
+<nav aria-label="Menu principal" style="display:contents">
+<button type="button" class="nav sel" data-v="notas" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Notas</button>
+<button type="button" class="nav" data-v="barras"><svg class="i" aria-hidden="true"><use href="#i-barcode"/></svg>Códigos de barras</button>
+<button type="button" class="nav" data-v="corr"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>Correções</button>
+<button type="button" class="nav" data-v="ajuda"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Ajuda</button>
+</nav>
+<div class="ver">Versão local · funciona neste computador</div>
+</aside>
+<main id="content">
+
+<section id="v-notas" class="view">
+<h1 class="pt">Notas fiscais</h1>
+<p class="sub">Envie o XML da nota para ver o custo unitário de cada item solto.</p>
+<div class="steps" id="steps"></div>
+<div class="drop" id="drop" tabindex="0" role="button"></div>
+<input type="file" id="file" accept=".xml,.XML" multiple class="hide">
+<div class="tabs" id="tabs"></div>
+
+<div id="resSec" class="hide">
+<div id="info"></div>
+<div class="ask"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="askIn" aria-label="Pergunte sobre esta nota" placeholder="Pergunte sobre esta nota. Ex.: qual o SKU do código 78925" autocomplete="off"><button id="askBtn">Perguntar</button></div>
+<div id="askOut" class="ans hide" aria-live="polite"></div>
+<div class="wrap"><table><thead><tr><th>Código de barras</th><th>Produto</th><th>Un.</th><th class="n">Custo unitário (R$)</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="actions">
+<span id="cnt" class="small"></span><span id="msg" class="small" role="status"></span>
+<button class="alt sp" id="cpTwo">Copiar só o custo</button>
+<button class="alt" id="pdf">Abrir PDF da nota</button>
+<button id="cpSheet" title="Copia código de barras, produto, unidade e custo">Copiar para a planilha</button>
+</div>
+<p class="small">O custo é sempre o valor bruto do item na nota, sem desconto, dividido pelo número de itens soltos. Cole na planilha com a coluna do código de barras formatada como Texto.</p>
+</div>
+
+<details id="listSec" class="panel hide">
+<summary>Lista de produtos (opcional)</summary>
+<p class="small" style="margin-top:8px">Cole a lista na ordem que você quer. Para um produto que o site não achar pelo nome, escreva o SKU depois de um ponto e vírgula, por exemplo: <b>CARNE MOIDA MEU MENU 300G; 5003943</b>. O site guarda essa equivalência neste computador. Também vale uma linha só com o SKU ou com o código de barras. A lista vale para a nota selecionada.</p>
+<textarea id="list" placeholder="Uma linha por produto, copiada do Excel"></textarea>
+<div class="bar"><button id="apply">Aplicar lista</button><button class="alt" id="clearList">Voltar à ordem da nota</button></div>
+</details>
+</section>
+
+<section id="v-barras" class="view hide">
+<h1 class="pt">Códigos de barras</h1>
+<p class="sub">Bipe os códigos e copie todas as descrições de uma vez.</p>
+<div class="panel">
+<h2>Bipe os códigos</h2>
+<p class="small" style="margin-top:0">Clique no campo e bipe com o leitor (ele digita o código e aperta Enter sozinho). Também dá para digitar ou colar vários códigos de uma vez. Cada código vira uma linha, na ordem em que entrou. A descrição vem da internet e passa pela correção automática.</p>
+<input id="eanIn" inputmode="numeric" autocomplete="off" placeholder="Código de barras">
+<div class="bar"><button id="eCopy">Copiar todas as descrições</button><button class="alt" id="eRetry">Tentar de novo os que falharam</button><button class="alt" id="eClear">Limpar lista</button><span id="eMsg" class="small" role="status"></span></div>
+<div class="small" id="eCount"></div>
+<div class="wrap"><table style="min-width:640px"><thead><tr><th class="n">Nº</th><th>Código</th><th>Descrição</th><th>Fonte</th></tr></thead><tbody id="eBody"></tbody></table></div>
+<p class="small">Se não achar, digite a descrição na própria linha. Ela fica salva neste computador e sai certa da próxima vez. Códigos já consultados saem na hora, mesmo sem internet.</p>
+</div>
+<div class="panel">
+<h2>Conexão</h2>
+<p class="small" style="margin-top:0">O site consulta o Open Food Facts, que não precisa de chave. Se você tiver o token gratuito do Cosmos (cosmos.bluesoft.com.br), cole aqui para ele tentar o Cosmos primeiro.</p>
+<input id="tok" placeholder="Token do Cosmos (opcional)">
+<div class="bar"><button class="alt" id="eTest">Testar conexão</button><span id="eTestMsg" class="small" role="status"></span></div>
+</div>
+</section>
+
+<section id="v-corr" class="view hide">
+<h1 class="pt">Correções</h1>
+<p class="sub">Ensine o site a escrever as descrições do seu jeito.</p>
+<div class="panel" id="descSec">
+<h2>Descrição dos produtos</h2>
+<p class="small" style="margin-top:0">O nome vem da nota fiscal e o site já corrige sozinho o que consegue (veja a coluna Status). Se ainda faltar algo, escreva aqui a correção, uma por linha, no formato <b>ABREVIAÇÃO=TEXTO COMPLETO</b>, por exemplo: <b>ROSQ=ROSQUINHA</b> ou <b>PAO MEL=PÃO DE MEL</b>. As correções ficam salvas neste computador e valem para todas as notas.</p>
+<textarea id="dic" style="min-height:90px" placeholder="ROSQ=ROSQUINHA&#10;PAO MEL=PÃO DE MEL"></textarea>
+<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gAuto" checked> Corrigir e completar a descrição automaticamente (separa palavras coladas, expande abreviações, corrige erro de digitação e avisa o que mudou)</label>
+<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="gUn" checked> Número solto no fim do nome vira gramas (500 vira 500G)</label>
+<button id="saveDic">Salvar e aplicar</button>
+</div>
+<div class="panel">
+<h2>Memória deste computador</h2>
+<p class="small" style="margin-top:0" id="memInfo"></p>
+<button class="alt" id="clearMem">Apagar equivalências salvas</button>
+</div>
+</section>
+
+<section id="v-ajuda" class="view hide help">
+<h1 class="pt">Ajuda</h1>
+<p class="sub">Como usar o Gestão R&amp;M.</p>
+<div class="panel">
+<h3 style="margin-top:0">Passo a passo</h3>
+<ol>
+<li>Em <b>Notas</b>, clique na área tracejada e escolha o XML (pode escolher vários).</li>
+<li>Confira a tabela. Linhas com <b>Conferir</b> pedem um olhar antes de usar o preço.</li>
+<li>Clique em <b>Copiar para a planilha</b> e cole a partir da coluna do código de barras.</li>
+</ol>
+<h3>Como o custo é calculado</h3>
+<ul>
+<li>Custo unitário é o preço de cada item solto: valor bruto do item na nota dividido pelo número de itens.</li>
+<li>Desconto nunca entra na conta.</li>
+<li>Item sem peso identificável aparece como NÃO IDENTIFICADO.</li>
+<li>Item de peso variável mostra o custo por KG.</li>
+<li>Cada XML é uma nota separada, e itens repetidos na nota são normais.</li>
+</ul>
+<h3>Perguntar sobre a nota</h3>
+<p>Na tela da nota, use o campo de perguntas. Exemplos: <b>qual o SKU do código 78925</b>, <b>qual o código de barras do SKU 5003943</b>, <b>quanto custa requeijão light</b>, <b>quantos itens tem a nota</b>. A resposta sai direto do XML, sem internet e sem inventar nada.</p>
+<h3>Lista de produtos</h3>
+<p>Na nota aberta, use <b>Lista de produtos</b> para receber o resultado na ordem da sua planilha. Se o site não achar um produto pelo nome, escreva <b>texto; SKU</b> e ele guarda a equivalência.</p>
+<h3>Códigos de barras</h3>
+<p>Em <b>Códigos de barras</b>, bipe quantos quiser e copie todas as descrições de uma vez. Se não achar um código, digite a descrição na linha: ela fica salva.</p>
+<h3>Correções</h3>
+<p>Em <b>Correções</b>, ensine abreviações no formato ABREVIAÇÃO=TEXTO COMPLETO.</p>
+<h3>Seus dados</h3>
+<p>As correções, equivalências e descrições ficam salvas neste navegador. Se trocar de navegador ou limpar os dados dele, elas somem.</p>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const MEM='gestao_rm_equivalencias';
+const BOX=['CX','CXA','CX.','CAIXA','FD','FARDO','DP'];
+let notes=[],cur=0;
+
+const loadMem=()=>{try{return JSON.parse(localStorage.getItem(MEM)||'{}')}catch(e){return {}}};
+const saveMem=m=>{try{localStorage.setItem(MEM,JSON.stringify(m))}catch(e){}};
+const fmt=n=>n.toFixed(2).replace('.',',');
+const r2=x=>Math.round((x+1e-9)*100)/100;
+const norm=s=>String(s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9,. ]/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const DK='gestao_rm_dic',UK='gestao_rm_gramas',AK='gestao_rm_auto';
+const esq=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function getDic(){try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){return []}}
+
+const W=t=>new Set(t.split(/\s+/).filter(Boolean));
+const VOC=W(`BISCOITO BOLACHA PAO MEL QUEIJO LEITE CONDENSADO CREME ARROZ FEIJAO MACARRAO ESPAGUETE MASSA MOLHO TOMATE EXTRATO MAIONESE KETCHUP MOSTARDA SAL ACUCAR CAFE CHA SUCO REFRIGERANTE REFRESCO AGUA MINERAL GAS OLEO SOJA AZEITE VINAGRE FARINHA TRIGO MANDIOCA MILHO FUBA AMIDO FERMENTO CHOCOLATE ACHOCOLATADO GRANULADO BOMBOM BALA PIRULITO SORVETE PICOLE GELATINA PUDIM DOCE GOIABADA BANANADA COCO AMENDOIM CASTANHA NOZES PASSAS UVA MORANGO LARANJA LIMAO MARACUJA ABACAXI MACA PERA BANANA MANGA GOIABA PESSEGO ABACATE MELANCIA MAMAO CENOURA BATATA CEBOLA ALHO ALFACE BROCOLIS COUVE FLOR FLORETE ERVILHA SELETA LEGUMES VEGETAIS VEGETAL CARNE BOVINA SUINA FRANGO PEIXE FILE TILAPIA CAMARAO LINGUICA SALSICHA HAMBURGUER PRESUNTO MORTADELA SALAME BACON COPA PERU PEITO COXA SOBRECOXA ASA COSTELA PICANHA ALCATRA PATINHO ACEM MOIDA COSTELINHA LASANHA PIZZA EMPANADO EMPANADA NUGGETS KIBE COXINHA PASTEL YAKISOBA TORTA MARGARINA MANTEIGA REQUEIJAO IOGURTE NATURAL DESNATADO LIGHT ZERO INTEGRAL TRADICIONAL CREMOSO RICOTA MUSSARELA PARMESAO PRATO MINAS COALHO CHEDDAR FATIADO FATIADA FATIAS FINAS DEFUMADO DEFUMADA CONGELADO CONGELADA RESFRIADO RESFRIADA TEMPERADO TEMPERADA DESFIADO DESFIADA COZIDO COZIDA CRU RALADO PICADO INTEIRO PEDACO PACOTE CAIXA UNIDADE FARDO LATA GARRAFA SACHE POUCH BANDEJA SABOR CALABRESA BOLONHESA SALMAO ATUM SARDINHA RACAO CAES GATOS ADULTOS ADULTO FILHOTES FILHOTE CASTRADOS JUNIOR PEQUENO PORTE MIX CARNES PATE BIFINHOS PETISCO SABAO PO LIQUIDO AMACIANTE DETERGENTE SABONETE SHAMPOO CONDICIONADOR DENTAL PAPEL HIGIENICO TOALHA ESPONJA PROMOCIONAL BAGUETE ROSQUINHA POLVILHO FERMENTADO MISTA MISTO CAIXA SABORES BASE FRIA FATIADOS LEGUME FRITAS FRITA CHEESE PICANHA LITROS LITRO CHICKEN POCKET BOWLS PURE MOLHO BRANCO SUGO TIRAS TIRA DRUMETTE CORACAO SHOYU BRASA ESTILO CASEIRO CASEIRA PEQUENA GRANDE MEDIO MEDIA INTEGRAIS AVEIA GRANOLA CEREAL BARRA BARRAS CHOCOLATE LEITE NINHO ACHOCOLATADO COMPOSTO LACTEO BEBIDA LACTEA GELEIA CATUPIRY LEVE VAPOR GRAOS GRAO FOLHA FOLHAS TEMPERO PIMENTA ORIGANO COLORAU CALDO CUBO CUBOS FIOS FIO OVOS OVO BRANCOS COR VERMELHO VERMELHOS TIPO SEM COM LACTOSE GLUTEN ACUCAR AÇUCAR SALGADO DOCES PORCAO PORCOES FETUCCINI FUSILLI PENNE PARAFUSO`);
+const BRANDS=W(`NESTLE SADIA PERDIGAO SEARA QUALY GALBANI CHAMBINHO CHAMYTO CHANDELLE CASSINI RESERVA ONE SPECIAL DOG CAT ULTRALIFE SUPER APIM CHESTER BRF ITAMBE PIRACANJUBA ELEGE PARATI SOUTH FRY BIG POP MINI HOT MAC'N VANNAMEI AMANT SOLTISSIMO CATUPIRY ACTIVIA DANONE YAKULT VIGOR TIROLEZ PRESIDENT AURORA FRIMESA BAUDUCCO MARILAN VITARELLA TODDY ADRIA PILAO MELITTA CAMIL KICALDO MARATA PULLMAN PLUS VITA WICKBOLD SEVEN BOYS BAUDUCCO`);
+const KEEP=W(`SD PD PDG PT CX UN UND PCT KG G GR ML L DE DA DO EM COM SEM E C PD PERD PROMO SUPER`);
+const AB2={FGO:'FRANGO',FRG:'FRANGO',LING:'LINGUICA',QJO:'QUEIJO',QJ:'QUEIJO',REQ:'REQUEIJAO',TRAD:'TRADICIONAL',CONG:'CONGELADO',DEF:'DEFUMADO',FAT:'FATIADO',EMP:'EMPANADO',EMPAN:'EMPANADO',PRES:'PRESUNTO',BOLON:'BOLONHESA',TEMP:'TEMPERADO',DESF:'DESFIADO',VEG:'VEGETAL',IOG:'IOGURTE',CHOC:'CHOCOLATE',MORAN:'MORANGO',BISC:'BISCOITO',ROSQ:'ROSQUINHA',REFRIG:'REFRIGERANTE',ACUC:'ACUCAR',MACARR:'MACARRAO',ESPAG:'ESPAGUETE',LAS:'LASANHA',HAMB:'HAMBURGUER',MUSS:'MUSSARELA',PARM:'PARMESAO',CALAB:'CALABRESA',TOM:'TOMATE',CONGELAD:'CONGELADO',PEDAC:'PEDACO',PTO:'PEITO',COZ:'COZIDO',SAD:'SADIA',MOL:'MOLHO',BCO:'BRANCO',BOV:'BOVINA',SUI:'SUINA',PERD:'PERDIGAO',NABRASA:'NA BRASA',BROC:'BROCOLIS',CERV:'CERVEJA'};
+const VOCARR=[...VOC];
+const FRASES=[
+ [/\bPAO (MEL|QUEIJO|ALHO|FORMA)\b/g,'PAO DE $1'],[/\bDOCE (LEITE|ABOBORA)\b/g,'DOCE DE $1'],[/\bLEITE (COCO)\b/g,'LEITE DE $1'],
+ [/\bMOLHO (TOMATE|ALHO)\b/g,'MOLHO DE $1'],[/\bEXTRATO TOMATE\b/g,'EXTRATO DE TOMATE'],[/\bCREME (LEITE|CEBOLA)\b/g,'CREME DE $1'],
+ [/\bFARINHA (TRIGO|MANDIOCA|MILHO)\b/g,'FARINHA DE $1'],[/\bOLEO (SOJA|MILHO|GIRASSOL)\b/g,'OLEO DE $1'],[/\bLEITE PO\b/g,'LEITE EM PO'],
+ [/\bFILE (TILAPIA|FRANGO|PEIXE|PEITO)\b/g,'FILE DE $1'],[/\bPEITO (FRANGO|PERU)\b/g,'PEITO DE $1'],[/\bPATE (PRESUNTO|FRANGO|PEITO|FIGADO|ATUM)\b/g,'PATE DE $1'],
+ [/\bBOLO (CENOURA|CHOCOLATE|FUBA|LARANJA|MILHO)\b/g,'BOLO DE $1'],[/\bGELEIA (MORANGO|UVA|GOIABA)\b/g,'GELEIA DE $1'],[/\bSUCO (LARANJA|UVA|MARACUJA|LIMAO|ABACAXI|GOIABA|MANGA)\b/g,'SUCO DE $1'],
+ [/\bCARNE (SOL|PORCO)\b/g,'CARNE DE $1'],[/\bCALDO (GALINHA|CARNE|LEGUMES)\b/g,'CALDO DE $1']
+];
+function d1(a,b){
+  if(a===b||Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  const A=a.slice(i),B=b.slice(i);
+  if(A.length===B.length)return A.slice(1)===B.slice(1)||(A.length>=2&&A[0]===B[1]&&A[1]===B[0]&&A.slice(2)===B.slice(2));
+  if(A.length===B.length+1)return A.slice(1)===B;
+  if(B.length===A.length+1)return B.slice(1)===A;
+  return false;
+}
+function segmenta(t){
+  const n=t.length,best=new Array(n+1).fill(null);best[0]=[];
+  for(let i=1;i<=n;i++)for(let j=Math.max(0,i-14);j<=i-3;j++){
+    if(best[j]&&(VOC.has(t.slice(j,i))||BRANDS.has(t.slice(j,i)))){
+      const c=best[j].concat(t.slice(j,i));
+      if(!best[i]||c.length<best[i].length)best[i]=c;
+    }
+  }
+  return best[n]&&best[n].length>1?best[n]:null;
+}
+function corrige(t){
+  const c=VOCARR.filter(w=>w.length>=6&&d1(t,w));
+  return c.length===1?c[0]:null;
+}
+const LIQ=/\b(SUCO|REFRIGERANTE|REFRESCO|AGUA|OLEO|VINAGRE|CERVEJA|VINHO|ENERGETICO|ISOTONICO|AZEITE)\b/;
+function descricao(n){
+  const notas=[],alertas=[];
+  let x=n;
+  for(const [a,b] of getDic()){x=x.replace(new RegExp('(^|\\s)'+esq(a)+'(?=\\s|$)','gi'),(m,pre)=>{notas.push(a+' → '+b.toUpperCase());return pre+b.toUpperCase()})}
+  if($('#gAuto').checked){
+    x=x.split(' ').map(t=>{
+      if(!/^[A-Z]{3,}$/.test(t))return t;
+      if(AB2[t]){notas.push(t+' → '+AB2[t]);return AB2[t]}
+      if(VOC.has(t)||BRANDS.has(t)||KEEP.has(t))return t;
+      if(t.length>=6){const sg=segmenta(t);if(sg){notas.push(t+' → '+sg.join(' '));return sg.join(' ')}}
+      if(t.length>=7){const c=corrige(t);if(c){notas.push(t+' → '+c);return c}}
+      return t;
+    }).join(' ');
+    for(const [re,rp] of FRASES)x=x.replace(re,m=>{const r=m.replace(re,rp);if(r!==m)notas.push(m+' → '+r);return r});
+    x=x.replace(/(\d)\s+(KG|GR|G|ML|L)\b/g,'$1$2').replace(/(\d)GR\b/g,'$1G');
+  }
+  if($('#gUn').checked){
+    x=x.replace(/\s(\d+(?:[.,]\d+)?)$/,(m,v)=>{
+      const num=parseFloat(v.replace(',','.')),liq=LIQ.test(x);
+      let u=null;
+      if(liq)u=num>=100?'ML':'L';
+      else if(num>=20&&Number.isInteger(num))u='G';
+      else if(num<5&&/[.,]/.test(v))u='KG';
+      if(u){notas.push(v+' → '+v+u+' (unidade assumida)');return ' '+v+u}
+      alertas.push('unidade não identificada ('+v+')');return m;
+    });
+  }
+  x=x.replace(/\s+/g,' ').trim().toUpperCase();
+  if($('#gAuto').checked)x.split(' ').forEach(t=>{if(/^[A-Z]{9,}$/.test(t)&&!VOC.has(t)&&!BRANDS.has(t))alertas.push('palavra para conferir: '+t)});
+  return{texto:x,notas,alertas};
+}
+const nomeFinal=n=>descricao(n).texto;
+function memInfo(){$('#memInfo').textContent=Object.keys(loadMem()).length+' equivalência(s) salva(s) neste computador.'}
+
+function peso(d){
+  let m=d.match(/(\d+(?:[.,]\d+)?)\s*(KG|GR|G)\b/);
+  if(m){const v=parseFloat(m[1].replace(',','.'));return m[2]==='KG'?v:v/1000}
+  m=d.match(/\b(0[.,]\d{1,3})\b/);
+  return m?parseFloat(m[1].replace(',','.')):null;
+}
+const CXKG=/\bCX\s*\d+(?:[.,]\d+)?\s*KG\b/g;
+const limpaNome=x=>x.replace(/([a-zà-ú])([A-ZÀ-Ú])/g,'$1 $2').replace(/([A-Za-zÀ-ú]{4,})(\d)/g,'$1 $2').replace(/\s-\s\d+$/,'').replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*(?:C\/\s*)?\d+\s*(?:UNIDADES|UNID|UND|UN)\b/gi,'').replace(/\s*\bC\/\s*(\d{1,3})\s*(?:UNIDADES|UNID|UND|UN)\b/gi,(m,k)=>+k>=6?'':m).replace(/\s*\b(CX|CAIXA|FD|FARDO)\s*C?\/\s*\d+\b/gi,'').replace(/\b\d+\s*X\s*(?=\d+(?:[.,]\d+)?\s*(KG|GR|G|ML|L|UNIDADES|UNID|UND|UN|FLS|FOLHAS)\b)/gi,'').replace(/REQUEIJAPO/gi,'REQUEIJAO').replace(/\s+/g,' ').trim().toUpperCase();
+
+function conteudo(d){
+  const m=d.match(/(\d+(?:[.,]\d+)?)\s*(ML|L|GR|G|KG)\b/);if(!m)return null;
+  let t=m[1];if(/^\d{1,3}\.\d{3}$/.test(t)&&/^(ML|G|GR)$/.test(m[2]))t=t.replace('.','');
+  const v=parseFloat(t.replace(',','.'));
+  return{v:/^(L|KG)$/.test(m[2])?v*1000:v,liq:/^(ML|L)$/.test(m[2])};
+}
+function calc(it){
+  const d=it.xProd.toUpperCase(),uC=it.uCom.toUpperCase(),uT=it.uTrib.toUpperCase();
+  const w=peso(d.replace(CXKG,''));
+  const r={ean:'',nome:limpaNome(it.xProd),un:'UNID.',packs:null,custo:null,tipo:'ok',obs:'',cProd:it.cProd};
+  const e=it.cEANTrib&&!/SEM/i.test(it.cEANTrib)?it.cEANTrib:(it.cEAN&&!/SEM/i.test(it.cEAN)?it.cEAN:'');
+  r.ean=e;
+  if(/^1\d{13}$/.test(e))r.obs='Código da caixa, falta o da unidade. ';
+  if(!e)r.obs+='Sem código de barras na nota. ';
+  if(uT==='KG'){
+    const kg=it.qTrib,kgc=r2(it.vProd/kg);
+    if(/PVAR|INTEIRO|COSTELA|PERU TEMP/.test(d)){r.tipo='var';r.custo=kgc;r.obs+='Peso variável: custo por KG.';return r}
+    if(!w){r.tipo='ni';r.obs+='Peso da embalagem não identificado. Custo por KG: '+fmt(kgc)+'.';return r}
+    const p=kg/w,pr=Math.round(p);
+    if(pr>=1&&Math.abs(p-pr)<0.02){r.packs=pr;r.custo=r2(it.vProd/pr);return r}
+    if(p<1.5){r.tipo='var';r.custo=kgc;r.obs+='Peso real ('+kg+' KG) difere da descrição: custo por KG.';return r}
+    r.tipo='ni';r.obs+='Conta não fechou ('+p.toFixed(2)+' embalagens). Custo por KG: '+fmt(kgc)+'.';return r;
+  }
+  if(uT!==uC&&uT!=='KG'&&it.qTrib>it.qCom&&Number.isInteger(it.qTrib/it.qCom)){
+    r.packs=it.qTrib;r.custo=r2(it.vProd/it.qTrib);r.obs+='Quantidade em '+uT+' tirada da própria nota ('+it.qTrib+'). ';return r;
+  }
+  const cont=conteudo(d),unitNota=it.vProd/it.qCom;
+  r.cont=cont;
+  let n=null,m;
+  if(m=d.match(/(\d+)\s*X\s*\d/)){
+    if(BOX.includes(uC))n=+m[1];
+    else r.obs+='Conferir: a descrição diz '+(d.match(/\d+\s*X\s*\d+(?:[.,]\d+)?[A-Z]*/)||[m[0]])[0].replace(/\s+/g,'')+', mas a nota vende em '+uC+'. Contei '+it.qCom+' ('+uC+') pelo valor unitário da nota (R$ '+fmt(r2(it.vProd/it.qCom))+'). ';
+  }
+  else if(BOX.includes(uC)&&(m=d.match(/C\/\s*(\d+)|CX\s*\/?\s*(\d+)/)))n=+(m[1]||m[2]);
+  else if(m=d.match(/\b(?:CX|CAIXA|FD|FARDO)\s*(?:C\/\s*)?(\d+)\s*(?:UNIDADES|UNID|UND|UN)\b|\bC\/\s*(\d+)\s*(?:UNIDADES|UNID|UND|UN)\b/)){
+    const k=+(m[1]||m[2]);
+    if((m[1]||k>=6)&&k>=2&&(!cont||unitNota/cont.v>0.10)){n=k;r.obs+='Preço dividido: a descrição indica caixa com '+k+' unidades, custo de cada unidade solta. '}
+  }
+  let packs;
+  if(n)packs=it.qCom*n;
+  else if(BOX.includes(uC)){r.tipo='ni';r.obs+='Caixa sem quantidade na descrição.';return r}
+  else{
+    packs=it.qCom;
+    if(cont&&((cont.liq&&unitNota/cont.v>0.10)||(!cont.liq&&unitNota/cont.v>0.25)))r.obs+='Conferir: R$ '+fmt(r2(unitNota/cont.v*100))+' por 100'+(cont.liq?'ML':'G')+' parece alto para uma unidade. Pode ser o preço da caixa; confira quantas unidades vêm nela. ';
+    if(cont&&((cont.liq&&unitNota/cont.v>0.10)||(!cont.liq&&unitNota/cont.v>0.25)))r.alto=true;
+  }
+  r.n=n;r.packs=packs;r.custo=r2(it.vProd/packs);return r;
+}
+
+function ajustaParecidos(items,rows){
+  rows.forEach((r,i)=>{
+    if(!r.alto||!r.cont)return;
+    const f=items[i].xProd.toUpperCase().split(/\s+/)[0];
+    const j=rows.findIndex((q,k)=>{
+      if(k===i||!(q.n>1)||!q.cont||q.cont.v!==r.cont.v||q.cont.liq!==r.cont.liq)return false;
+      const g=items[k].xProd.toUpperCase().split(/\s+/)[0];
+      return g.startsWith(f)||f.startsWith(g);
+    });
+    if(j<0)return;
+    const n=rows[j].n,it=items[i];
+    r.n=n;r.packs=it.qCom*n;r.custo=r2(it.vProd/r.packs);r.alto=false;
+    r.obs=r.obs.replace(/Conferir: R\$.*?vêm nela\. ?/,'');
+    r.obs+='Assumi '+n+' unidades por caixa, como o item parecido desta nota ('+rows[j].nome.slice(0,40)+'). Confira.';
+  });
+  return rows;
+}
+function parse(txt,name){
+  const x=new DOMParser().parseFromString(txt,'application/xml');
+  if(x.querySelector('parsererror'))return null;
+  const g=(e,t)=>{const n=e.getElementsByTagName(t)[0];return n?n.textContent.trim():''};
+  const dets=[...x.getElementsByTagName('det')];
+  if(!dets.length)return null;
+  const emit=x.getElementsByTagName('emit')[0],tot=x.getElementsByTagName('ICMSTot')[0];
+  const items=dets.map(det=>{const p=det.getElementsByTagName('prod')[0];
+    return{cProd:g(p,'cProd'),xProd:g(p,'xProd'),uCom:g(p,'uCom'),qCom:parseFloat(g(p,'qCom')),vProd:parseFloat(g(p,'vProd')),uTrib:g(p,'uTrib'),qTrib:parseFloat(g(p,'qTrib')),cEAN:g(p,'cEAN'),cEANTrib:g(p,'cEANTrib')}});
+  return{name,nf:g(x,'nNF'),data:(g(x,'dhEmi')||g(x,'dEmi')).slice(0,10).split('-').reverse().join('/'),emit:emit?g(emit,'xNome'):'',vNF:tot?g(tot,'vProd'):'',items,rows:ajustaParecidos(items,items.map(calc)),view:null,doc:x};
+}
+
+const STOP=new Set(['DE','DA','DO','COM','C','E','CX','UN','UND','UNID','PCT','PT','KG']);
+const AB={FGO:'FRANGO',FG:'FRANGO',LING:'LINGUICA',SD:'SADIA',PDG:'PERDIGAO',PD:'PERDIGAO',PERD:'PERDIGAO',IOG:'IOGURTE',REQ:'REQUEIJAO',DESF:'DESFIADO',DEF:'DEFUMADO',FAT:'FATIADO',EMPAN:'EMPANADO',EMP:'EMPANADO',TRAD:'TRADICIONAL',QJO:'QUEIJO',PRES:'PRESUNTO',CAL:'CALABRESA',BOLON:'BOLONHESA',VEG:'VEGETAL',LEG:'LEGUMES',TEMP:'TEMPERADO',CONG:'CONGELADO',DESC:'DESCASCADO',LAS:'LASANHA',BCO:'BRANCO',HAMB:'HAMBURGUER',SAB:'SABOR',QJ:'QUEIJO',PRESUNTO:'PRESUNTO'};
+function toks(s){
+  return norm(s).replace(CXKG,'').split(' ').filter(t=>t.length>1&&!STOP.has(t)&&!/^\d+([.,]\d+)?(KG|GR|G)$/.test(t)&&!/^\d+[.,]?\d*$/.test(t)).map(t=>AB[t]||t);
+}
+const same=(t,u)=>{const mn=Math.min(t.length,u.length),mx=Math.max(t.length,u.length);return u===t||(mn>=4&&mn/mx>=0.7&&(u.startsWith(t)||t.startsWith(u)))};
+function score(a,b){
+  let h=0;
+  for(const t of a)if(b.some(u=>same(t,u)))h++;
+  return a.length?h/a.length:0;
+}
+
+function applyList(note,text){
+  const mem=loadMem();let changed=false;
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  note.view=lines.map(line=>{
+    let [t,s]=line.split(/[;=|\t]/).map(v=>(v||'').trim());
+    if(!s&&/^\d{4,}$/.test(t)){s=t;t=''}
+    const wl=t?peso(norm(t)):null;
+    let idx=-1,flag='';
+    if(s){idx=note.items.findIndex((it,i)=>it.cProd===s||note.rows[i].ean===s);
+      if(idx>=0&&t){mem[norm(t)]=note.items[idx].cProd;changed=true}}
+    if(idx<0&&t){
+      const k=mem[norm(t)];
+      if(k)idx=note.items.findIndex(it=>it.cProd===k);
+      if(idx<0){
+        const a=toks(t);
+        let bi=-1,brk=-1,bsc=0,second=0,fi=-1,fsc=0;
+        note.items.forEach((it,i)=>{
+          const ti=toks(it.xProd);
+          let sc=score(a,ti);
+          const wi=peso(it.xProd.toUpperCase().replace(CXKG,''));
+          if(wl!=null&&wi!=null&&Math.abs(wl-wi)>0.0005){
+            const caixa=wi>wl&&Math.abs(it.qTrib-wi)<0.001&&Math.abs(wi/wl-Math.round(wi/wl))<0.001;
+            if(!caixa)sc=0;
+          }
+          const rk=sc-ti.length*0.0001;
+          if(sc>0&&rk>brk){if(bi>=0&&note.items[bi].xProd!==it.xProd)second=Math.max(second,bsc);brk=rk;bsc=sc;bi=i}
+          else if(sc>second&&bi>=0&&note.items[bi].xProd!==it.xProd)second=sc;
+          if(sc>=0.4&&wl!=null&&wi!=null&&Math.abs(wl-wi)<0.0005&&a.length&&ti.some(u=>same(a[0],u))&&sc>fsc){fsc=sc;fi=i}
+        });
+        if(bsc>=0.6){
+          idx=bi;
+          if(bsc<0.9)flag='Confira o casamento com a lista.';
+          if(second>=0.6&&bsc-second<0.15)flag='Mais de um produto parecido, confira.';
+        }else if(fi>=0){idx=fi;flag='Confira o casamento com a lista.'}
+      }
+    }
+    return{lista:line,idx,flag,wl};
+  });
+  if(changed){saveMem(mem);memInfo()}
+}
+
+function viewRows(note){
+  if(!note.view)return note.rows.map(r=>({r,lista:''}));
+  return note.view.map(v=>{
+    if(v.idx<0)return{r:null,lista:v.lista};
+    const r={...note.rows[v.idx]},it=note.items[v.idx];
+    if(v.wl&&it.uTrib.toUpperCase()==='KG'&&(r.tipo==='ni'||r.packs===1)){
+      const p=it.qTrib/v.wl,pr=Math.round(p);
+      if(pr>=1&&Math.abs(p-pr)<0.02&&(r.tipo==='ni'||pr>1)){
+        r.packs=pr;r.custo=r2(it.vProd/pr);r.tipo='ok';
+        r.obs=(r.obs.match(/(Código da caixa[^.]*\.|Sem código[^.]*\.)/g)||[]).join(' ')+' Peso de '+Math.round(v.wl*1000)+'G veio da sua lista.';
+      }
+    }
+    if(v.flag)r.obs=v.flag+' '+r.obs;
+    return{r,lista:v.lista};
+  });
+}
+
+function danfe(n){
+  const x=n.doc;
+  const one=(e,t)=>{if(!e)return null;return e.getElementsByTagName(t)[0]||null};
+  const T=(e,t)=>{const k=one(e,t);return k?k.textContent.trim():''};
+  const money=v=>{const f=parseFloat(v);return isNaN(f)?'':f.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+  const qty=v=>{const f=parseFloat(v);return isNaN(f)?'':f.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:4})};
+  const cnpj=v=>v.length===14?v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):(v.length===11?v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):v);
+  const inf=one(x,'infNFe'),ide=one(x,'ide'),emit=one(x,'emit'),dest=one(x,'dest'),tot=one(x,'ICMSTot'),transp=one(x,'transp');
+  const chave=((inf&&inf.getAttribute('Id'))||'').replace(/^NFe/,'');
+  const end=(e,tag)=>{const a=one(e,tag);return a?[T(a,'xLgr'),T(a,'nro'),T(a,'xCpl'),T(a,'xBairro'),T(a,'xMun')+(T(a,'UF')?'/'+T(a,'UF'):''),T(a,'CEP')?'CEP '+T(a,'CEP'):''].filter(Boolean).join(', '):''};
+  const dh=T(ide,'dhEmi')||T(ide,'dEmi');
+  const data=dh.slice(0,10).split('-').reverse().join('/')+(dh.length>10?' '+dh.slice(11,16):'');
+  const doc=e=>T(e,'CNPJ')||T(e,'CPF');
+  const campo=(l,v)=>`<div class="c"><span>${esc(l)}</span>${esc(v||'-')}</div>`;
+  const linhas=[...x.getElementsByTagName('det')].map(d=>{const p=one(d,'prod');
+    return`<tr><td>${esc(T(p,'cProd'))}</td><td>${esc(T(p,'xProd'))}</td><td>${esc(T(p,'NCM'))}</td><td>${esc(T(p,'CFOP'))}</td><td>${esc(T(p,'uCom'))}</td><td class="n">${qty(T(p,'qCom'))}</td><td class="n">${money(T(p,'vUnCom'))}</td><td class="n">${money(T(p,'vProd'))}</td></tr>`}).join('');
+  const tr=one(transp,'transporta');
+  const frete={'0':'Emitente','1':'Destinatário','2':'Terceiros','3':'Próprio (remetente)','4':'Próprio (destinatário)','9':'Sem frete'}[T(transp,'modFrete')]||'';
+  const cpl=T(one(x,'infAdic'),'infCpl');
+  return`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>NF-e ${esc(n.nf)} - ${esc(n.emit)}</title>
+<style>
+@page{size:A4;margin:10mm}
+body{font:11px/1.35 Arial,Helvetica,sans-serif;color:#000;margin:0;padding:14px}
+h1{font-size:15px;margin:0 0 2px}h2{font-size:11px;margin:12px 0 4px;background:#0B2545;color:#fff;padding:3px 6px}
+.bar{background:#EAF1FB;border:1px solid #0B2545;padding:8px 10px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button{background:#0B2545;color:#fff;border:0;padding:7px 14px;font:bold 12px Arial;cursor:pointer;border-radius:3px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #999}
+.c{padding:4px 6px;border-right:1px solid #ccc;border-bottom:1px solid #ccc;min-height:30px}
+.c span{display:block;font-size:8.5px;color:#555;text-transform:uppercase}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}
+table{border-collapse:collapse;width:100%}th{background:#eee;text-align:left;font-size:9px;padding:3px 4px;border:1px solid #999}
+td{padding:3px 4px;border:1px solid #ccc;font-size:10px}td.n,th.n{text-align:right}
+.ch{font:bold 12px Consolas,monospace;letter-spacing:.5px;word-break:break-all}
+.rod{margin-top:12px;font-size:9px;color:#555;border-top:1px solid #999;padding-top:5px}
+@media print{.bar{display:none}body{padding:0}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">Salvar como PDF / Imprimir</button><span>Na janela que abrir, escolha "Salvar como PDF" como impressora.</span></div>
+<h1>Gestão R&amp;M - NF-e nº ${esc(T(ide,'nNF'))} · Série ${esc(T(ide,'serie'))}</h1>
+<div class="g">
+<div class="c w4"><span>Chave de acesso</span><div class="ch">${esc(chave.replace(/(\d{4})(?=\d)/g,'$1 '))}</div></div>
+${campo('Natureza da operação',T(ide,'natOp'))}${campo('Emissão',data)}${campo('Protocolo de autorização',T(one(x,'infProt'),'nProt'))}
+</div>
+<h2>Emitente</h2><div class="g">
+<div class="c w2"><span>Razão social</span>${esc(T(emit,'xNome'))}</div>${campo('CNPJ',cnpj(doc(emit)))}${campo('Inscrição estadual',T(emit,'IE'))}
+<div class="c w4"><span>Endereço</span>${esc(end(emit,'enderEmit'))}</div></div>
+<h2>Destinatário</h2><div class="g">
+<div class="c w2"><span>Nome / razão social</span>${esc(T(dest,'xNome'))}</div>${campo('CNPJ / CPF',cnpj(doc(dest)))}${campo('Inscrição estadual',T(dest,'IE'))}
+<div class="c w4"><span>Endereço</span>${esc(end(dest,'enderDest'))}</div></div>
+<h2>Itens (${n.items.length})</h2>
+<table><thead><tr><th>Código</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Un.</th><th class="n">Qtd.</th><th class="n">V. unit.</th><th class="n">V. total</th></tr></thead><tbody>${linhas}</tbody></table>
+<h2>Totais</h2><div class="g">
+${campo('Valor dos produtos',money(T(tot,'vProd')))}${campo('Desconto',money(T(tot,'vDesc')))}${campo('Frete',money(T(tot,'vFrete')))}${campo('Outras despesas',money(T(tot,'vOutro')))}
+${campo('Base de cálculo ICMS',money(T(tot,'vBC')))}${campo('Valor do ICMS',money(T(tot,'vICMS')))}${campo('ICMS ST',money(T(tot,'vST')))}${campo('Valor total da nota',money(T(tot,'vNF')))}
+</div>
+<h2>Transporte</h2><div class="g">${campo('Frete por conta',frete)}<div class="c w2"><span>Transportadora</span>${esc(T(tr,'xNome')||'-')}</div>${campo('CNPJ / CPF',cnpj(doc(tr)))}</div>
+${cpl?`<h2>Informações complementares</h2><div class="g"><div class="c w4">${esc(cpl)}</div></div>`:''}
+<div class="rod">Visualização gerada a partir do arquivo XML pelo Gestão R&amp;M. Não substitui o DANFE oficial emitido pelo fornecedor. Para validar a nota, consulte a chave de acesso no portal da NF-e.</div>
+</body></html>`;
+}
+function abrirPdf(n){
+  const w=window.open('','_blank');
+  if(!w){alert('O navegador bloqueou a nova aba. Libere os pop-ups para este arquivo e tente de novo.');return}
+  w.document.open();w.document.write(danfe(n));w.document.close();
+}
+
+const EK='gestao_rm_ean',TK='gestao_rm_cosmos';
+const eCache=()=>{try{return JSON.parse(localStorage.getItem(EK)||'{}')}catch(e){return {}}};
+const eSave=c=>{try{localStorage.setItem(EK,JSON.stringify(c))}catch(e){}};
+function gtinOk(c){
+  if(![8,12,13,14].includes(c.length))return false;
+  const d=c.split('').map(Number),chk=d.pop();let sum=0;
+  d.reverse().forEach((v,i)=>sum+=v*(i%2===0?3:1));
+  return (10-sum%10)%10===chk;
+}
+const limpaWeb=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—_;|]+/g,' ').replace(/\s-\s/g,' ').replace(/\s+/g,' ').replace(/(\d)\s+(KG|G|GR|ML|L)\b/gi,'$1$2').trim().toUpperCase();
+async function getJson(url,opt){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+  try{const r=await fetch(url,Object.assign({},opt,{signal:ac.signal}));return{status:r.status,json:(r.ok||r.status===404)?await r.json().catch(()=>null):null}}
+  finally{clearTimeout(t)}
+}
+async function viaCosmos(c,tok){
+  const r=await getJson('https://api.cosmos.bluesoft.com.br/gtins/'+c+'.json',{headers:{'X-Cosmos-Token':tok,'Content-Type':'application/json'}});
+  if(r.status===200&&r.json&&r.json.description)return r.json.description;
+  if(r.status===404)return null;
+  throw new Error('resposta '+r.status);
+}
+const HOSTS=[['Open Food Facts','world.openfoodfacts.org'],['Open Beauty Facts','world.openbeautyfacts.org'],['Open Pet Food Facts','world.openpetfoodfacts.org'],['Open Products Facts','world.openproductsfacts.org']];
+function normGtin(c){return c.length===12?'0'+c:(c.length===14&&c[0]==='0'?c.slice(1):c)}
+async function viaOff(c,host){
+  const r=await getJson('https://'+(host||HOSTS[0][1])+'/api/v2/product/'+c+'.json?fields=product_name,product_name_pt,generic_name,brands,quantity');
+  const p=r.json&&r.json.status===1&&r.json.product;
+  if(!p)return null;
+  let n=(p.product_name_pt||p.product_name||p.generic_name||'').trim();
+  if(!n)return null;
+  const b=(p.brands||'').split(',')[0].trim(),q=(p.quantity||'').trim();
+  if(b&&!limpaWeb(n).includes(limpaWeb(b)))n+=' '+b;
+  if(q&&!limpaWeb(n).includes(limpaWeb(q).replace(/\s/g,'')))n+=' '+q;
+  return n;
+}
+async function consulta(code){
+  const n=normGtin(code),cc=eCache(),hit=cc[code]||cc[n];
+  if(hit)return{d:hit.d,s:hit.s};
+  let tok='';try{tok=(localStorage.getItem(TK)||'').trim()}catch(e){}
+  let raw=null,fonte='',resp=0;const sem=[],ok=[];
+  if(tok){try{raw=await viaCosmos(n,tok);resp++;if(raw)fonte='Cosmos';else ok.push('Cosmos')}catch(e){sem.push('Cosmos')}}
+  for(const [nome,host] of HOSTS){
+    if(raw)break;
+    try{
+      let r=await viaOff(n,host);
+      if(!r&&n!==code&&host===HOSTS[0][1])r=await viaOff(code,host);
+      resp++;if(r){raw=r;fonte=nome}else ok.push(nome);
+    }catch(e){sem.push(nome)}
+  }
+  if(!raw){
+    if(!resp)return{d:'',s:'',falhou:true,aviso:'sem conexão'};
+    return{d:'',s:'',falhou:false,aviso:'não consta em: '+ok.join(', ')+(sem.length?'. Sem resposta: '+sem.join(', '):'')};
+  }
+  const d=descricao(limpaWeb(raw)).texto;
+  const c=eCache();c[code]={d,s:fonte};if(n!==code)c[n]={d,s:fonte};eSave(c);
+  return{d,s:fonte};
+}
+var copiado=false;
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function stepsHtml(){
+  const has=notes.length>0,st=[has?'done':'cur',has?(copiado?'done':'cur'):'todo',copiado?'done':'todo'],lab=['Enviar XML','Conferir','Copiar'];
+  return lab.map((l,i)=>`<span class="step ${st[i]}"><span class="dot ${st[i]}">${st[i]==='done'?ic('check'):i+1}</span>${l}</span>`+(i<2?`<span class="line ${st[i]==='done'?'done':''}"></span>`:'')).join('');
+}
+function render(){
+  $('#tabs').innerHTML=notes.length>1?notes.map((n,i)=>`<button class="${i===cur?'sel':''}" data-i="${i}">Nota ${esc(n.nf||i+1)} - ${esc(n.emit.slice(0,28))}</button>`).join(''):'';
+  $('#steps').innerHTML=stepsHtml();
+  const dr=$('#drop');dr.classList.toggle('compact',notes.length>0);
+  dr.innerHTML=notes.length?`${ic('file')}<b style="font-size:14px">${esc(notes[cur].name||'Nota carregada')}</b><span class="r">Adicionar ou trocar nota (clique ou arraste)</span>`:`${ic('upload')}<br><b>Clique aqui ou arraste os arquivos XML</b><br><span class="small">Você pode enviar várias notas. Cada nota é tratada separadamente.</span>`;
+  $('#listSec').classList.toggle('hide',!notes.length);
+  $('#resSec').classList.toggle('hide',!notes.length);
+  if(!notes.length)return;
+  const n=notes[cur];
+  const soma=n.items.reduce((a,i)=>a+i.vProd,0),tot=parseFloat(n.vNF)||0,bate=Math.abs(soma-tot)<=0.05;
+  $('#info').innerHTML=`<div class="cards"><div class="card"><small>Fornecedor</small><b title="${esc(n.emit)}">${esc(n.emit)}</b></div><div class="card"><small>Nota</small><b>${esc(n.nf)}</b><em>Emitida em ${esc(n.data)}</em></div><div class="card"><small>Itens</small><b>${n.items.length}</b></div><div class="card"><small>Valor bruto dos produtos</small><b>R$ ${fmt(tot)}</b></div></div>`+
+    `<div class="ck ${bate?'ok':'warn'}">${ic(bate?'check':'alert')}${bate?'Soma dos itens confere com o total da nota.':'Atenção: a soma dos itens não bate com o total da nota.'}</div>`;
+  let nOk=0,nChk=0;
+  $('#body').innerHTML=viewRows(n).map(({r,lista})=>{
+    if(!r){nChk++;return`<tr class="bad"><td></td><td>${esc(lista)}</td><td></td><td class="n cst">NÃO ENCONTRADO</td><td><span class="bd bad">Não encontrado</span><div class="obs">Passe o SKU: texto; SKU</div></td></tr>`}
+    const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
+    const d=descricao(r.nome);
+    const ob=(r.obs+' '+(d.notas.length?'Descrição ajustada: '+d.notas.join('; ')+'. ':'')+(d.alertas.length?'Conferir descrição: '+d.alertas.join('; ')+'.':'')).trim();
+    const st=r.tipo==='ni'?'ni':(r.obs||d.alertas.length)?'chk':'ok';
+    if(st==='ok')nOk++;else nChk++;
+    const bd=st==='ok'?`<span class="bd ok">${ic('check')}Certo</span>`:st==='ni'?'<span class="bd bad">Não identificado</span>':'<span class="bd cf">Conferir</span>';
+    return`<tr class="${st==='ok'?'':'bad'}"><td class="mono">${esc(r.ean)}</td><td>${esc(d.texto)}${lista?'<br><span class="small">Lista: '+esc(lista)+'</span>':''}</td><td>${r.un}</td><td class="n cst">${c}</td><td>${bd}${ob?'<div class="obs">'+esc(ob)+'</div>':''}</td></tr>`}).join('');
+  $('#cnt').textContent=nOk+' certos · '+nChk+' para conferir';
+}
+
+const QSTOP=new Set(['QUAL','QUAIS','QUANTO','QUANTOS','CUSTA','CUSTO','PRECO','VALOR','SKU','CODIGO','COD','BARRAS','BARRA','EAN','GTIN','DESSE','DESTE','ESSE','ESTE','ITEM','ITENS','PRODUTO','PRODUTOS','NOTA','ME','DIGA','MOSTRE','MOSTRA','TEM','TEMOS','QUERO','SABER','PARA','PRA','SOBRE','UM','UMA','OS','AS','NO','NA','NOS','NAS','POR','QUE','SE','EXISTE','ACHA','ACHE','BUSCA','BUSCAR','PROCURA','PROCURAR','CADE']);
+function resTabela(x,idxs){
+  const linhas=idxs.map(i=>{const r=x.rows[i],it=x.items[i];
+    const c=r.custo!=null?fmt(r.custo)+(r.tipo==='var'?' por KG':''):'NÃO IDENTIFICADO';
+    return`<tr><td class="mono">${esc(it.cProd)}</td><td class="mono">${esc(r.ean||'-')}</td><td>${esc(descricao(r.nome).texto)}</td><td class="n cst">${c}</td></tr>`}).join('');
+  return`<div class="wrap"><table><thead><tr><th>SKU</th><th>Código de barras</th><th>Descrição</th><th class="n">Custo unitário (R$)</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+function perguntar(q){
+  const t=norm(q);
+  if(!t)return'<p>Digite uma pergunta. Exemplo: qual o SKU do código 78925</p>';
+  const n=notes[cur],quem=x=>esc(x.emit)+' · NF '+esc(x.nf),outras=notes.filter(x=>x!==n);
+  const dig=(t.match(/\d+/g)||[]).filter(x=>x.length>=3).sort((a,b)=>b.length-a.length)[0];
+  let achar,rotulo;
+  if(dig){
+    achar=x=>x.items.map((it,i)=>i).filter(i=>{const it=x.items[i],sk=it.cProd.replace(/\D/g,'');return[it.cEAN,it.cEANTrib].some(e=>/^\d+$/.test(e||'')&&e.includes(dig))||(sk!==''&&sk.includes(dig))});
+    rotulo='com "'+esc(dig)+'" no código de barras ou no SKU';
+  }else if(/QUANTOS (ITENS|PRODUTOS)|NUMERO DE (ITENS|PRODUTOS)|TOTAL DE ITENS/.test(t)){
+    return'<p>Esta nota ('+quem(n)+') tem <b>'+n.items.length+' itens</b>.</p>';
+  }else if(/VALOR (TOTAL|DA NOTA)|TOTAL DA NOTA|QUANTO FOI A NOTA/.test(t)){
+    return'<p>Valor bruto dos produtos da nota ('+quem(n)+'): <b>R$ '+fmt(parseFloat(n.vNF)||0)+'</b>.</p>';
+  }else{
+    const a=toks(q).filter(w=>!QSTOP.has(w));
+    if(!a.length)return'<p>Não entendi. Tente, por exemplo: <b>qual o SKU do código 78925</b>, <b>quanto custa requeijão light</b> ou <b>quantos itens tem a nota</b>.</p>';
+    achar=x=>{const lim=a.length>=2?0.6:1;return x.items.map((it,i)=>[i,score(a,toks(it.xProd))]).filter(p=>p[1]>=lim).sort((p,o)=>o[1]-p[1]).slice(0,10).map(p=>p[0])};
+    rotulo='parecidos com "'+esc(a.join(' ').toLowerCase())+'"';
+  }
+  const mine=achar(n);let h='';
+  if(mine.length)h+='<p>Achei <b>'+(mine.length===1?'1 item':mine.length+' itens')+'</b> '+rotulo+' na nota '+quem(n)+':</p>'+resTabela(n,mine);
+  else h+='<p>Não achei nenhum item '+rotulo+' na nota '+quem(n)+'.</p>';
+  outras.forEach(x=>{const ids=achar(x);if(ids.length)h+='<h4>Também em outra nota: '+quem(x)+'</h4>'+resTabela(x,ids)});
+  return h;
+}
+
+function copy(text,sel){
+  const ok=()=>{const m=$(sel||'#msg');m.textContent='Copiado. Cole na planilha.';setTimeout(()=>m.textContent='',3000)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(ok,fb);else fb();
+}
+
+function lines(kind){
+  return viewRows(notes[cur]).map(({r,lista})=>{
+    if(!r)return kind==='sheet'?['',lista,'','NÃO ENCONTRADO'].join('\t'):'NÃO ENCONTRADO';
+    const c=r.custo!=null?fmt(r.custo):'NÃO IDENTIFICADO';
+    if(kind==='sheet')return[r.ean,nomeFinal(r.nome),r.un,c].join('\t');
+    return c;
+  }).join('\n');
+}
+
+async function addFiles(files){
+  for(const f of files){
+    const n=parse(await f.text(),f.name);
+    if(n)notes.push(n);else alert('Não consegui ler o arquivo '+f.name+'. Confira se é o XML de uma NF-e.');
+  }
+  cur=notes.length?notes.length-1:0;copiado=false;render();
+}
+
+const drop=$('#drop'),file=$('#file');
+drop.onclick=()=>file.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+file.onchange=()=>{addFiles([...file.files]);file.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles([...e.dataTransfer.files])};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;$('#list').value='';copiado=false;$('#askOut').classList.add('hide');render()}};
+$('#apply').onclick=()=>{applyList(notes[cur],$('#list').value);render()};
+$('#clearList').onclick=()=>{notes[cur].view=null;$('#list').value='';render()};
+$('#pdf').onclick=()=>abrirPdf(notes[cur]);
+$('#cpSheet').onclick=()=>{copy(lines('sheet'));copiado=true;$('#steps').innerHTML=stepsHtml()};
+$('#cpTwo').onclick=()=>{copy(lines('two'));copiado=true;$('#steps').innerHTML=stepsHtml()};
+$('#clearMem').onclick=()=>{if(confirm('Apagar todas as equivalências salvas?')){saveMem({});memInfo()}};
+$('#saveDic').onclick=()=>{
+  const d=$('#dic').value.split(/\r?\n/).map(l=>l.split('=')).filter(a=>a.length>=2&&a[0].trim()&&a.slice(1).join('=').trim()).map(a=>[a[0].trim().toUpperCase(),a.slice(1).join('=').trim()]);
+  try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}
+  render();
+};
+$('#gAuto').onchange=()=>{try{localStorage.setItem(AK,$('#gAuto').checked?'1':'0')}catch(e){}render()};
+$('#gUn').onchange=()=>{try{localStorage.setItem(UK,$('#gUn').checked?'1':'0')}catch(e){}render()};
+try{$('#gUn').checked=localStorage.getItem(UK)!=='0';$('#gAuto').checked=localStorage.getItem(AK)!=='0'}catch(e){}
+$('#dic').value=getDic().map(a=>a[0]+'='+a[1]).join('\n');
+let erows=[],eBusy=false;
+function renderEan(){
+  $('#eBody').innerHTML=erows.map((r,i)=>{
+    let cel;
+    if(r.st==='busca')cel='<span class="small">buscando...</span>';
+    else if(r.st==='inv')cel='<b>CÓDIGO INVÁLIDO</b> <span class="small">(confira os dígitos)</span>';
+    else cel=`<input class="di" data-i="${i}" value="${esc(r.desc||'')}" placeholder="${r.st==='erro'?'ERRO DE CONEXÃO - tente de novo ou digite a descrição':'NÃO ENCONTRADO - digite a descrição'}">`;
+    return`<tr class="${r.st==='ok'?'':'bad'}"><td class="n">${i+1}</td><td>${esc(r.code)}</td><td>${cel}</td><td class="small">${esc(r.fonte||'')}${r.aviso?' ('+esc(r.aviso)+')':''}</td></tr>`;
+  }).join('');
+  $('#eCount').textContent=erows.length+' código(s)';
+}
+async function processaFila(){
+  if(eBusy)return;eBusy=true;
+  try{
+    for(let i=0;i<erows.length;i++){
+      const r=erows[i];if(r.st!=='busca')continue;
+      if(!gtinOk(r.code)){r.st='inv';renderEan();continue}
+      const x=await consulta(r.code);
+      if(x.d){r.st='ok';r.desc=x.d;r.fonte=x.s;r.aviso=''}
+      else if(x.falhou){r.st='erro';r.aviso=x.aviso}
+      else{r.st='nao';r.aviso=x.aviso||''}
+      renderEan();
+    }
+  }finally{eBusy=false}
+}
+function addCodes(text){
+  text.split(/[\s,;]+/).map(t=>t.replace(/\D/g,'')).filter(Boolean).forEach(c=>erows.push({code:c,st:'busca',desc:'',fonte:''}));
+  renderEan();processaFila();
+}
+async function testaConexao(){
+  const m=$('#eTestMsg');m.textContent='Testando...';const out=[];
+  for(const [nome,host] of HOSTS){
+    try{const n=await viaOff('7896007811403',host);out.push(nome+': '+(n?'funcionou ('+descricao(limpaWeb(n)).texto+')':'acessível'))}
+    catch(e){out.push(nome+': o navegador não conseguiu acessar')}
+  }
+  let tok='';try{tok=(localStorage.getItem(TK)||'').trim()}catch(e){}
+  if(tok){try{const n=await viaCosmos('7891910000197',tok);out.push('Cosmos: '+(n?'funcionou':'acessível'))}
+    catch(e){out.push('Cosmos: não funcionou ('+e.message+'), pode ser token errado ou bloqueio do navegador')}}
+  m.textContent=out.join(' · ');
+}
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
+  document.querySelectorAll('.nav').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('sel',on);b.setAttribute('aria-current',on?'page':'false')});
+  if(v==='barras'){try{$('#tok').value=localStorage.getItem(TK)||''}catch(e){}renderEan();$('#eanIn').focus()}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav').forEach(b=>{b.onclick=()=>go(b.dataset.v)});
+function fazPergunta(){const o=$('#askOut');o.innerHTML=perguntar($('#askIn').value);o.classList.remove('hide')}
+$('#askBtn').onclick=fazPergunta;
+$('#askIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fazPergunta()}};
+$('#eanIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';if(v.trim())addCodes(v)}};
+$('#eanIn').onpaste=e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[\n\r\s,;]/.test(t.trim())){e.preventDefault();addCodes(t)}};
+$('#eCopy').onclick=()=>{
+  const t=erows.map(r=>r.desc||(r.st==='inv'?'CÓDIGO INVÁLIDO':r.st==='erro'?'ERRO DE CONEXÃO':r.st==='busca'?'BUSCANDO':'NÃO ENCONTRADO')).join('\n');
+  copy(t,'#eMsg');
+};
+$('#eRetry').onclick=()=>{erows.forEach(r=>{if(r.st==='erro')r.st='busca'});renderEan();processaFila()};
+$('#eClear').onclick=()=>{if(!erows.length||confirm('Limpar a lista de códigos?')){erows=[];renderEan();$('#eanIn').focus()}};
+$('#eBody').addEventListener('change',e=>{
+  if(!e.target.classList.contains('di'))return;
+  const r=erows[+e.target.dataset.i],v=e.target.value.trim().toUpperCase(),c=eCache();
+  if(v){r.desc=v;r.st='ok';r.fonte='digitado';c[r.code]={d:v,s:'digitado'}}
+  else{r.desc='';r.st='nao';r.fonte='';delete c[r.code]}
+  eSave(c);renderEan();
+});
+$('#tok').onchange=e=>{try{localStorage.setItem(TK,e.target.value.trim())}catch(err){}};
+$('#eTest').onclick=testaConexao;
+render();
+memInfo();
+</script>
+</body>
+</html>

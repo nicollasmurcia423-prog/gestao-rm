@@ -1,0 +1,48 @@
+GESTÃO R&M
+==========
+
+COMO ABRIR
+1. Extraia o ZIP numa pasta.
+2. Dê dois cliques em index.html (abre no Chrome, Edge ou Firefox).
+3. Funciona neste computador, sem instalar nada. Só a consulta de códigos de barras usa a internet.
+
+MENU (lado esquerdo)
+- Notas: envie o XML, confira a tabela e copie para a planilha.
+- Códigos de barras: bipe vários códigos e copie todas as descrições de uma vez.
+- Correções: ensine abreviações (ABREVIAÇÃO=TEXTO) e veja a memória deste computador.
+- Ajuda: passo a passo resumido.
+
+NA TELA DE NOTAS
+- Passos no topo: Enviar XML, Conferir, Copiar.
+- Cartões: fornecedor, número da nota, itens e valor bruto. Uma linha confirma se a soma dos itens bate com o total da nota.
+- Tabela: Código de barras, Produto, Un., Custo unitário e Status (Certo, Conferir, Não identificado).
+- Botão principal "Copiar para a planilha": cola código de barras, produto, unidade e custo.
+- "Copiar só o custo": cola só a coluna de custo, na ordem da tabela.
+- "Abrir PDF da nota": mostra a nota montada a partir do XML (não é o DANFE oficial) e permite salvar em PDF.
+- Lista de produtos (opcional): cole a lista na ordem da sua planilha. Para produto que o site não achar pelo nome, escreva "TEXTO; SKU". A equivalência fica guardada.
+
+PERGUNTAR SOBRE A NOTA (sem IA, direto do XML)
+Exemplos:
+- qual o SKU do código 78925
+- qual o código de barras do SKU 5003943
+- quanto custa requeijão
+- quantos itens tem a nota
+- qual o valor da nota
+Aceita pedaço do código de barras ou do SKU. Se houver mais de um item, mostra todos. Mostra também se o mesmo código aparece em outra nota enviada.
+
+REGRAS DE CÁLCULO
+- Custo = valor bruto do item (vProd). Desconto nunca entra.
+- Custo unitário = preço de cada item solto (uma lata, não a caixa).
+- Sem peso identificável: NÃO IDENTIFICADO.
+- Peso variável (PVAR, inteiro, costela, peru temp): custo por KG.
+- Itens repetidos na nota são normais. Cada XML é uma nota separada.
+- Quando o site não tem certeza (por exemplo, não achou a quantidade de itens da caixa), marca Conferir e explica o motivo.
+
+DESCRIÇÕES
+Vêm do nome do produto na nota. O site separa palavras coladas, expande abreviações, corrige erros de digitação, coloca unidades (G, KG, ML, L) e deixa tudo em maiúsculas. O que mudou aparece em "Descrição ajustada" na linha.
+
+CÓDIGOS DE BARRAS
+Use "Testar conexão" na primeira vez. A descrição vem da internet (Open Food Facts e bases irmãs, sem chave). Com o token gratuito do Cosmos, ele tenta o Cosmos primeiro. Se não achar, digite a descrição na linha: ela fica salva.
+
+SEUS DADOS
+Correções, equivalências de SKU e descrições digitadas ficam salvas no navegador deste computador. Trocar de navegador ou limpar os dados dele apaga isso.
