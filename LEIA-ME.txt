@@ -52,3 +52,8 @@ Use "Testar conexão" na primeira vez. A descrição vem da internet (Open Food 
 
 SEUS DADOS
 Correções, equivalências de SKU e descrições digitadas ficam salvas no navegador deste computador. Trocar de navegador ou limpar os dados dele apaga isso.
+
+CODIGO DE BARRAS COLADO NO NOME (NOVO - 24/12)
+- Quando a nota traz o codigo de barras junto da descricao (ex.: Havaianas), o site tira esse numero da descricao.
+- O codigo NAO e usado como codigo de barras; a coluna continua com o que vem no campo proprio da nota.
+- BCO/AZUL vira BRANCO/AZUL. Abreviacoes duvidosas (ATH., IND.) ficam como estao e a linha aparece como "Conferir".
